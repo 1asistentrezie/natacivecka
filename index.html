@@ -577,7 +577,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--in
 .pdfsearch .btn{min-height:38px;padding:0 12px}.pdfqn{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;min-width:40px;text-align:center}
 .pgwrap canvas{display:block}
 .pdfpages canvas.ann{position:absolute;inset:0;width:100%;height:100%;background:transparent!important;box-shadow:none!important;pointer-events:none;touch-action:auto}
-.pdfpages.drawing canvas.ann{pointer-events:auto;touch-action:none;cursor:crosshair}
+.pdfpages.drawing canvas.ann{pointer-events:auto;touch-action:pan-x pan-y;cursor:crosshair}.pdfpages.drawing.fingerdraw canvas.ann{touch-action:none}.annt.annfg{opacity:.55}.annt.annfg.on{opacity:1}
 .anninput{position:absolute;min-width:120px;font:700 15px -apple-system,Helvetica,Arial,sans-serif;line-height:1.2;background:rgba(255,255,255,.92);border:1px dashed #888;border-radius:4px;padding:2px 4px;resize:none;z-index:2}
 .pgwrap.cur{outline:3px solid var(--roll);outline-offset:2px}
 .pgno{display:block;line-height:1;color:#9AA0A3;font-size:13px;padding:12px}
@@ -968,7 +968,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="30. 11. 12:40";
+var APP_BUILD="30. 11. 13:00";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
@@ -2879,7 +2879,8 @@ function closePdf(){AS.on=false;cancelAnimationFrame(AS.raf);var p=document.getE
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closePdf();});
 
 /* ---------- annotations on script / breakdown pages: pen, highlighter, text; kept on this device ---------- */
-var ANN={doc:null,tool:"move",color:"#E5483D",undo:[],cur:null,ss:.075,st:null};
+var ANN={doc:null,tool:"move",color:"#E5483D",undo:[],cur:null,ss:.075,st:null,finger:false};try{ANN.finger=LS.getItem("nd.annfinger")==="1";}catch(_){}
+function annFingerDraws(){return ANN.finger||ANN.tool==="pick";}
 var ANN_COLORS=["#E5483D","#F08A24","#F2C21B","#2FA862","#1D69BF","#8A3FC4","#111111"];
 function inPoly(x,y,P){var c=false;for(var i=0,j=P.length-1;i<P.length;j=i++){var xi=P[i][0],yi=P[i][1],xj=P[j][0],yj=P[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
 function annKey(pg){return "nd.ann."+ANN.doc+"."+pg;}
@@ -2890,6 +2891,7 @@ function annBarHTML(){
   return '<div class="annbar" id="annBar">'+T.map(function(t){return '<button class="annt anni" data-ann="'+t[0]+'" title="'+t[2]+'" aria-label="'+t[2]+'">'+t[1]+'</button>';}).join("")+
     '<span class="annsep"></span>'+ANN_COLORS.map(function(c){return '<button class="annc" data-annc="'+c+'" style="background:'+c+'" aria-label="Barva"></button>';}).join("")+
     '<span class="annsep"></span><button class="annt" data-ann="emo" title="Nálepky">😀</button>'+
+    '<span class="annsep"></span><button class="annt annfg" data-ann="finger" title="Kreslit prstem – vypnuto: prst posouvá scénář, pero (Apple Pencil) píše" aria-label="Kreslit prstem">☝️</button>'+
     '<span class="annsep"></span><button class="annt" data-ann="undo" title="Zpět">↶</button><button class="annt" data-ann="clear">Smazat vše</button>'+
     '<span class="annhint">Poznámky se ukládají jen v tomto zařízení</span></div>'+
     '<div class="mnemo annemo" id="annEmo" hidden><div class="mnemog"><span>Velikost</span><div>'+[["S",.045],["M",.075],["L",.12]].map(function(z){return '<button class="annsz'+(ANN.ss===z[1]?' sel':'')+'" data-annsz="'+z[1]+'">'+z[0]+'</button>';}).join("")+'</div></div>'+
@@ -2900,9 +2902,9 @@ function annEmoFit(pe){pe.style.maxHeight="none";pe.scrollTop=0;var top=pe.getBo
   [].forEach.call(pe.querySelectorAll(".mnemog"),function(g){var y=Math.round(g.getBoundingClientRect().top-top);if(!rows.some(function(r){return Math.abs(r-y)<6;}))rows.push(y);});
   rows.sort(function(x,y){return x-y;});pe.style.maxHeight=rows.length>2?(rows[2]-14)+"px":"";pe.style.overflowY="auto";}
 function annBarSync(){var pp=document.getElementById("pdfPages");if(pp)pp.classList.toggle("seltext",ANN.tool==="move");var b=document.getElementById("annBar");if(!b)return;
-  [].forEach.call(b.querySelectorAll("[data-ann]"),function(x){var v=x.getAttribute("data-ann");if(v==="emo"){var pe=document.getElementById("annEmo");x.classList.toggle("on",!!(pe&&!pe.hidden)||ANN.tool==="sticker");return;}x.classList.toggle("on",v===ANN.tool);});
+  [].forEach.call(b.querySelectorAll("[data-ann]"),function(x){var v=x.getAttribute("data-ann");if(v==="emo"){var pe=document.getElementById("annEmo");x.classList.toggle("on",!!(pe&&!pe.hidden)||ANN.tool==="sticker");return;}if(v==="finger"){x.classList.toggle("on",ANN.finger);return;}x.classList.toggle("on",v===ANN.tool);});
   [].forEach.call(b.querySelectorAll("[data-annc]"),function(x){x.classList.toggle("on",x.getAttribute("data-annc")===ANN.color);});
-  var pp=document.getElementById("pdfPages");if(pp)pp.classList.toggle("drawing",ANN.tool!=="move");}
+  var pp=document.getElementById("pdfPages");if(pp){pp.classList.toggle("drawing",ANN.tool!=="move");pp.classList.toggle("fingerdraw",annFingerDraws());}}
 function annDraw(ov){var g=ov.getContext("2d"),W=ov.width,H=ov.height,list=annGet(+ov.getAttribute("data-pg"));g.clearRect(0,0,W,H);
   list.forEach(function(a){
     if(a.t==="emo"){g.globalAlpha=1;var fz=a.s*W;g.font=Math.round(fz)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillText(a.e,a.x*W,a.y*H+fz*.05);g.textAlign="start";return;}
@@ -2927,6 +2929,7 @@ document.addEventListener("click",function(e){
   if(c){ANN.color=c.getAttribute("data-annc");if(ANN.tool==="move")ANN.tool="pen";annBarSync();
     [].forEach.call(document.querySelectorAll("[data-annsv] img"),function(im){var k=im.parentNode.getAttribute("data-annsv");im.src=mnSvgUrl(k,ANN.color);});return;}
   if(!t)return; var a=t.getAttribute("data-ann");
+  if(a==="finger"){ANN.finger=!ANN.finger;try{LS.setItem("nd.annfinger",ANN.finger?"1":"0");}catch(_){}annBarSync();toast(ANN.finger?"Prst kreslí (posun dvěma prsty nebo nástrojem ✋)":"Prst posouvá scénář, pero píše");return;}
   if(a==="emo"){var pe=document.getElementById("annEmo");if(pe){pe.hidden=!pe.hidden;t.classList.toggle("on",!pe.hidden);if(!pe.hidden)annEmoFit(pe);}return;}
   if(ANN.ls&&a!=="emo"){var lo=ANN.ls.ov;ANN.ls=null;if(lo)annDraw(lo);}
   if(a==="undo"){var u=ANN.undo.pop();if(!u){toast("Není co vrátit");return;}try{if(u.prev)LS.setItem(annKey(u.pg),u.prev);else LS.removeItem(annKey(u.pg));}catch(_){}annRedrawAll();return;}
@@ -2934,8 +2937,17 @@ document.addEventListener("click",function(e){
     ANN.arm=null;t.textContent="Smazat vše";t.classList.remove("armed");[].forEach.call(document.querySelectorAll("#pdfPages canvas.ann"),function(ov){var pg=+ov.getAttribute("data-pg");if(annGet(pg).length)annPut(pg,[]);});annRedrawAll();return;}
   ANN.tool=a; annBarSync();
 });
+document.addEventListener("touchstart",function(e){var ov=e.target.closest&&e.target.closest("canvas.ann");if(!ov||ANN.tool==="move")return;
+  if(annFingerDraws()||[].some.call(e.touches,function(t){return t.touchType==="stylus";}))e.preventDefault();},{passive:false});
+document.addEventListener("touchmove",function(e){var ov=e.target.closest&&e.target.closest("canvas.ann");if(!ov||ANN.tool==="move")return;
+  if(annFingerDraws()||[].some.call(e.touches,function(t){return t.touchType==="stylus";}))e.preventDefault();},{passive:false});
 document.addEventListener("pointerdown",function(e){
   var ov=e.target.closest&&e.target.closest("canvas.ann"); if(!ov||ANN.tool==="move")return;
+  if(e.pointerType==="touch"&&!annFingerDraws()){if(ANN.tool==="text"||ANN.tool==="sticker")ANN.tap={pid:e.pointerId,x:e.clientX,y:e.clientY,ov:ov};return;}
+  annStart(e,ov);},{passive:false});
+document.addEventListener("pointerup",function(e){var t=ANN.tap;if(!t||t.pid!==e.pointerId)return;ANN.tap=null;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)<12)annStart(e,t.ov);});
+document.addEventListener("pointercancel",function(e){if(ANN.tap&&ANN.tap.pid===e.pointerId)ANN.tap=null;});
+function annStart(e,ov){
   e.preventDefault(); var pg=+ov.getAttribute("data-pg"), p=annPos(ov,e);
   if(ANN.tool==="text"){annText(ov,pg,p);return;}
   if(ANN.tool==="lasso"){var bx=ANN.ls&&ANN.ls.pg===pg&&ANN.ls.ov===ov?annSelBox(ov):null,pp=[p[0]*ov.width,p[1]*ov.height],pad=0.02*ov.width;
@@ -2946,7 +2958,7 @@ document.addEventListener("pointerdown",function(e){
   if(ANN.tool==="sticker"&&ANN.st){var lst=annGet(pg),W0=ov.width,H0=ov.height;lst.push(ANN.st.e?{t:"emo",e:ANN.st.e,x:p[0],y:p[1],s:ANN.ss}:{t:"svg",k:ANN.st.k,c:ANN.color,x:p[0],y:p[1],s:ANN.ss*1.25});annPut(pg,lst);annDraw(ov);return;}
   ANN.cur={ov:ov,pg:pg,pid:e.pointerId,a:{t:ANN.tool,c:ANN.tool==="hl"&&ANN.color==="#E5483D"?"#F4C631":ANN.color,w:ANN.tool==="hl"?0.022:ANN.tool==="strike"?0.003:0.0045,pts:[p]}};
   try{ov.setPointerCapture(e.pointerId);}catch(_){}
-},{passive:false});
+}
 document.addEventListener("pointermove",function(e){
   var ld=ANN.ld;if(ld&&e.pointerId===ld.pid){e.preventDefault();var q=annPos(ld.ov,e),dx=q[0]-ld.p0[0],dy=q[1]-ld.p0[1];
     if(!ld.moved){ld.moved=true;ANN.undo.push({pg:ld.pg,prev:LS.getItem(annKey(ld.pg))});}
