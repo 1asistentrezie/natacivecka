@@ -968,7 +968,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="30. 11. 13:30";
+var APP_BUILD="5. 12. 17:50";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
@@ -3618,7 +3618,7 @@ function publicState(){
 }
 function cacheKey(){return "nd.cache."+liveRow;}
 function cacheSave(){try{LS.setItem(cacheKey(),JSON.stringify(S));}catch(_){}}
-function cacheLoad(){try{var o=JSON.parse(LS.getItem(cacheKey())||"null");if(o&&o.days&&o.days.length){S=o;migrate(S);lastSnap=snapS();if(!ui.dayPicked)ui.dayId=viewerDay().id;return true;}}catch(_){}return false;}
+function cacheLoad(key){try{var o=JSON.parse(LS.getItem(key||cacheKey())||"null");if(o&&o.days&&o.days.length){S=o;migrate(S);lastSnap=snapS();if(!ui.dayPicked)ui.dayId=viewerDay().id;return true;}}catch(_){}return false;}
 function webSave(){
   var now=S.savedAt||Date.now();
   return SB.from("plan").upsert([{id:PID_MAIN,json:S,saved_at:now,updated_at:new Date().toISOString()},{id:PID_PUB,json:publicState(),saved_at:now,updated_at:new Date().toISOString()}]).then(function(r){
@@ -3678,12 +3678,14 @@ function webConnect(){
   if(!window.supabase||!window.supabase.createClient){
     var rid=null;try{rid=LS.getItem("nd.editor");}catch(_){}
     if(rid&&navigator.onLine===false){canEdit=true;liveRow=PID_MAIN;window.addEventListener("online",function(){location.reload();});}
-    cacheLoad();render();liveState="off";liveInd();return;}
+    if(!(rid&&cacheLoad("nd.cache."+PID_MAIN)))cacheLoad();render();liveState="off";liveInd();return;}
   var offEd=function(){var id=null;try{id=LS.getItem("nd.editor");}catch(_){}return navigator.onLine===false&&id?{id:id}:null;};
   var isRecovery=/type=recovery/.test(location.hash||"");
   SB=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   try{SB.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"||(isRecovery&&ev==="SIGNED_IN")){isRecovery=false;setTimeout(function(){ui.sheet={kind:"newpass"};render();},300);}});}catch(_){}
-  cacheLoad(); render();
+  /* editor tohoto zařízení: hned ukázat jeho poslední plán (ne starou veřejnou kopii), ať neproblikne jiný den */
+  var edId=null;try{edId=LS.getItem("nd.editor");}catch(_){}
+  if(!(edId&&cacheLoad("nd.cache."+PID_MAIN)))cacheLoad(); render();
   SB.auth.getSession().then(function(r){var u=r.data&&r.data.session&&r.data.session.user;
     if(!u&&offEd()){becomeEditor(offEd());return;}
     return checkEditor(u).then(function(ok){if(ok)becomeEditor(u);else{liveRow=PID_PUB;webSubscribe();if(/[?&]login\b/.test(location.search))act("login");}});
