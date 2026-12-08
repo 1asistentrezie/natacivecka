@@ -435,8 +435,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--in
 .mrow.mnote{background:#FFF1DE;font-size:12px;color:#6B4A1A}.mrow.mcommit{background:#FDE3E1;color:#B3261E}
 .mcm{display:inline-block;width:11px;height:11px;background:#D93025;flex:none;vertical-align:middle}
 .sheet.chrfull{width:min(1400px,100%);max-height:96vh}
-.sheet.mfull{height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);max-height:none;margin-top:env(safe-area-inset-top);display:flex;flex-direction:column;overflow:hidden;gap:8px;padding-top:14px}
-.sheet.mfull .mtop{flex:none;position:relative;z-index:2;margin:0}.sheet.mfull .mgrid{flex:1 1 auto;min-height:0;max-height:none;align-content:start;grid-auto-rows:max-content}.sheet.mfull>.memo2,.sheet.mfull>.actions{flex:none;margin:0}.chrfull .chrlist{max-height:72vh;overflow:auto}.chr2{margin:0 0 14px}.chr2 .rows{margin:0;padding:0}.chr2 .row{margin:0}.chwhen{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:6px 12px;border:0;border-radius:10px 10px 0 0;background:#2B2B2B;color:#fff;cursor:pointer}.chwhen.none{background:#777;cursor:default}.chwhen b{font-weight:800}.chwhen .chgo{opacity:.7;font-size:13px;white-space:nowrap}.chwhen .cdone{color:#7BE495}.chwhen .cpart{color:#F7D154}.chwhen .cmoved{color:#FF8A80}.chwhen .croll{color:#7FC8FF}
+.veil.mveil{z-index:1000;padding:0;background:#111;backdrop-filter:none;-webkit-backdrop-filter:none}
+.sheet.mfull{position:fixed;left:0;right:0;top:0;bottom:0;width:auto;max-width:none;height:auto;max-height:none;margin:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;gap:8px;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 12px);filter:none;opacity:1;transform:none;animation:none}
+.sheet.mfull .mtop{flex:none;position:relative;z-index:2;margin:0}.sheet.mfull .mtop .mclose{margin-left:12px}
+.sheet.mfull .mgrid{flex:1 1 auto;min-height:0;max-height:none;align-content:start;grid-auto-rows:max-content;-webkit-overflow-scrolling:touch;padding-bottom:0}
 .obrtop{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
 .obrtop input{flex:1 1 auto;min-height:42px;border:1px solid var(--line);border-radius:6px;padding:0 12px;background:var(--bg);color:var(--ink);font:inherit}
 .obrlist{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -982,7 +985,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="8. 12. 19:55";
+var APP_BUILD="8. 12. 20:20";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
@@ -1571,11 +1574,10 @@ function sheetHTML(){
               return '<button class="mrow mnote" data-act="chrogo" data-day="'+d.id+'" data-id="'+r.id+'"><span>'+(r.from&&!r.noTime?esc(r.from)+' ':'')+'<b>'+esc(r.kind||"")+'</b>'+(r.text?' '+esc(r.text):'')+'</span></button>';}).join("");}).join("")+'</div>';}
     b='<div class="mtop"><button class="btn" data-act="mprev" aria-label="Předchozí měsíc">‹</button><h2>'+MN2[Mo]+' '+Y+'</h2><button class="btn" data-act="mnext" aria-label="Další měsíc">›</button>'+
       '<div class="seg"><button class="btn sm'+(!s.notes?' on':'')+'" data-act="mnotes" data-v="0">Bez poznámek</button><button class="btn sm'+(s.notes?' on':'')+'" data-act="mnotes" data-v="1">S poznámkami</button></div>'+
-      '<span class="memo2">'+inM+' natáč. dní · '+f8(e8)+' str.</span></div>'+
+      '<span class="memo2">'+inM+' natáč. dní · '+f8(e8)+' str.</span><button class="btn mclose" data-act="close">Zavřít</button></div>'+
       '<div class="mgrid">'+["Po","Út","St","Čt","Pá","So","Ne"].map(function(x){return '<div class="mdow">'+x+'</div>';}).join("")+cells+'</div>'+
-      '<p class="memo2"><i class="mcm"></i> herec v obrazu má ten den závazek · klepnutím na obraz přejdeš na natáčecí den</p>'+
-      '<div class="actions"><div class="grp"></div><div class="grp"><button class="btn" data-act="close">Zavřít</button></div></div>';
-    return '<div class="veil" data-act="veil"><div class="sheet wide chrfull mfull" role="dialog" aria-modal="true">'+b+'</div></div>';
+      '';
+    return '<div class="veil mveil" data-act="veil"><div class="sheet wide chrfull mfull" role="dialog" aria-modal="true">'+b+'</div></div>';
   }
   if(s.kind==="chrono"){
     var CL=chronoList(), eps={}, mode=s.mode||"all"; ui.chronoL=CL;
