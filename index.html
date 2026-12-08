@@ -423,7 +423,18 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--in
 }
 @media (min-width:760px){.handle{grid-area:auto}.time,.no,.motif,.roles,.state,.kind,.mv,.bk,.info{grid-area:auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.sheet.wide{width:min(820px,100%)}.sheet.chrfull{width:min(1400px,100%);max-height:96vh}.chrfull .chrlist{max-height:72vh;overflow:auto}.chr2{margin:0 0 14px}.chr2 .rows{margin:0;padding:0}.chr2 .row{margin:0}.chwhen{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:6px 12px;border:0;border-radius:10px 10px 0 0;background:#2B2B2B;color:#fff;cursor:pointer}.chwhen.none{background:#777;cursor:default}.chwhen b{font-weight:800}.chwhen .chgo{opacity:.7;font-size:13px;white-space:nowrap}.chwhen .cdone{color:#7BE495}.chwhen .cpart{color:#F7D154}.chwhen .cmoved{color:#FF8A80}.chwhen .croll{color:#7FC8FF}
+.sheet.wide{width:min(820px,100%)}.mfull .mtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.mfull .mtop h2{margin:0;min-width:200px;text-align:center}.mfull .mtop .memo2{margin-left:auto}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #333;border-radius:10px;overflow:auto;max-height:72vh;background:#fff;color:#111}
+.mdow{background:#1d1d1d;color:#fff;text-align:center;font-weight:800;padding:6px 0;position:sticky;top:0;z-index:1}
+.mcell{min-height:96px;border-right:1px solid #ddd;border-bottom:1px solid #ddd;background:#F4F5F7;display:flex;flex-direction:column;min-width:0}
+.mcell.out{background:#E9EAED;opacity:.6}.mcell.fd{background:#fff}.mcell.today .mhd{background:#F7D154}
+.mhd{display:flex;justify-content:space-between;padding:4px 7px;background:#E2E4E8;font-weight:800;font-size:14px}.mhd b{font-size:13px}
+.minfo{display:block;text-align:left;border:0;background:#EEF0F3;padding:3px 7px 5px;font:inherit;font-size:13px;color:#111;cursor:pointer}.minfo span{opacity:.8}.minfo i{display:block;font-style:normal;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow{display:flex;align-items:center;gap:4px;width:100%;border:0;border-bottom:1px solid #eee;background:#fff;padding:3px 6px;font:inherit;font-size:12.5px;color:#111;text-align:left;cursor:pointer}
+.mrow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.done{background:#DDF3E4}.mrow.part{background:#FFF3C4}.mrow.moved{background:#F2F2F2;text-decoration:line-through;opacity:.6}.mrow.roll{background:#D7ECFF}
+.mrow.mnote{background:#FFF1DE;font-size:12px;color:#6B4A1A}.mrow.mcommit{background:#FDE3E1;color:#B3261E}
+.mcm{display:inline-block;width:11px;height:11px;background:#D93025;flex:none;vertical-align:middle}
+.sheet.chrfull{width:min(1400px,100%);max-height:96vh}.chrfull .chrlist{max-height:72vh;overflow:auto}.chr2{margin:0 0 14px}.chr2 .rows{margin:0;padding:0}.chr2 .row{margin:0}.chwhen{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:6px 12px;border:0;border-radius:10px 10px 0 0;background:#2B2B2B;color:#fff;cursor:pointer}.chwhen.none{background:#777;cursor:default}.chwhen b{font-weight:800}.chwhen .chgo{opacity:.7;font-size:13px;white-space:nowrap}.chwhen .cdone{color:#7BE495}.chwhen .cpart{color:#F7D154}.chwhen .cmoved{color:#FF8A80}.chwhen .croll{color:#7FC8FF}
 .obrtop{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
 .obrtop input{flex:1 1 auto;min-height:42px;border:1px solid var(--line);border-radius:6px;padding:0 12px;background:var(--bg);color:var(--ink);font:inherit}
 .obrlist{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -969,7 +980,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="8. 12. 19:10";
+var APP_BUILD="8. 12. 19:40";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
@@ -1322,7 +1333,7 @@ function render(){zoomApply();
   var tools=(canEdit||standalone?'<span class="daynav"><button class="btn dnav" data-act="dayprev" aria-label="Předchozí den"'+(di>0?'':' disabled')+'>‹</button><select id="daySel" aria-label="Natáčecí den">'+opts+'</select><button class="btn dnav" data-act="daynext" aria-label="Další den"'+(di<DS.length-1?'':' disabled')+'>›</button></span>':'<span class="dayname">'+esc((d.label||"Natáčecí den")+" – "+(d.date?fmtDate(d.date):""))+'</span>')+
     (d.planVer||(S.plan&&S.plan.version)?'<span class="planver" title="Verze natáčecího plánu">Plán: '+esc(d.planVer||S.plan.version)+'</span>':'')+
     (standalone?'<span class="offline">Offline kopie</span>':'')+(canEdit?'<span class="planwrap"><button class="btn planbtn'+(ui.planMenu?' open':'')+'" data-act="planmenu" aria-expanded="'+(ui.planMenu?'true':'false')+'">Plán <span class="car">▾</span></button>'+
-      (ui.planMenu?'<span class="planveil" data-act="planclose"></span><span class="planmenu" role="menu"><button data-act="chrono" role="menuitem">Chronologie</button><button data-act="shotlist" role="menuitem">Natočené obrazy</button><button data-act="disp" role="menuitem">Dispozice</button><button data-act="mylist" role="menuitem">Moje poznámky</button><button data-act="editday" role="menuitem">Upravit den</button><button data-act="newday" role="menuitem">+ Nový den</button><button data-act="planupdopen" role="menuitem">Aktualizovat podle nové verze<small>vložit aktuální plán (PDF)</small></button></span>':'')+'</span>'+
+      (ui.planMenu?'<span class="planveil" data-act="planclose"></span><span class="planmenu" role="menu"><button data-act="chrono" role="menuitem">Chronologie</button><button data-act="month" role="menuitem">Měsíční přehled</button><button data-act="shotlist" role="menuitem">Natočené obrazy</button><button data-act="disp" role="menuitem">Dispozice</button><button data-act="mylist" role="menuitem">Moje poznámky</button><button data-act="editday" role="menuitem">Upravit den</button><button data-act="newday" role="menuitem">+ Nový den</button><button data-act="planupdopen" role="menuitem">Aktualizovat podle nové verze<small>vložit aktuální plán (PDF)</small></button></span>':'')+'</span>'+
       '<button class="btn planbtn herbtn'+(actorsDone(d).length?' blink':'')+'" data-act="actors" title="Herci a jejich obrazy">Herci</button>'+
       '<span class="planwrap"><button class="btn planbtn timebtn'+(ui.timeMenu?' open':'')+'" data-act="timemenu" aria-label="Čas" aria-expanded="'+(ui.timeMenu?'true':'false')+'">'+CLOCK+'<span class="tl">Čas</span> <span class="car">▾</span></button>'+
       (ui.timeMenu?'<span class="planveil" data-act="timeclose"></span><span class="planmenu" role="menu"><button data-act="setbase" role="menuitem">Nastavit výchozí čas'+(d.baseAt?'<small>nastaveno '+esc(d.baseAt)+'</small>':'<small>zatím nenastaveno</small>')+'</button><button data-act="recalcnow" role="menuitem">Přepočítat čas<small>podle aktuálního stavu</small></button><button data-act="resetbase" role="menuitem">Resetovat vše podle výchozího nastavení<small>'+(d.baseAt?'vrátí časy z '+esc(d.baseAt):'výchozí čas zatím nenastaven')+'</small></button></span>':'')+'</span>'+
@@ -1537,6 +1548,32 @@ function sheetHTML(){
       (extra.length?'<div class="obrep">Označeno jen ve scénáři</div>'+extra.map(function(x){var pt=x.m.v==="partial";return '<div class="shi'+(pt?' part':'')+'"><span class="obrno">'+esc(x.sc)+'</span><span class="obrb"><span class="obrm">str. '+x.m.from+(x.m.to>x.m.from?'–'+x.m.to:'')+'</span></span><span class="shst">'+(pt?'částečně':'natočeno')+(x.m.at?'<small>'+esc(x.m.at)+'</small>':'')+'</span></div>';}).join(""):'')+
       '</div><div class="actions"><div class="grp"></div><div class="grp"><button class="btn" data-act="close">Zavřít</button></div></div>';
     return '<div class="veil" data-act="veil"><div class="sheet wide" role="dialog" aria-modal="true">'+b+'</div></div>';
+  }
+  if(s.kind==="month"){
+    var ym=s.ym.split("-"),Y=+ym[0],Mo=+ym[1]-1,first=new Date(Y,Mo,1),start=new Date(Y,Mo,1-((first.getDay()+6)%7)),byDate={},tdy=todayISO();
+    S.days.forEach(function(d){if(d.date)(byDate[d.date]=byDate[d.date]||[]).push(d);});
+    var MN2=["Leden","Únor","Březen","Duben","Květen","Červen","Červenec","Srpen","Září","Říjen","Listopad","Prosinec"],iso=function(dt){return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());};
+    var inM=0,e8=0;S.days.forEach(function(d){if(d.date&&d.date.slice(0,7)===s.ym){inM++;d.rows.forEach(function(r){if(r.type==="shot")e8+=eighths(r.len)||0;});}});
+    var f8=function(e){var w=Math.floor(e/8),r=e%8;return (w?w:"")+(w&&r?" ":"")+(r?r+"/8":"")||"0";};
+    var cells="";for(var i=0;i<42;i++){var dt=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),di=iso(dt);if(i===35&&dt.getMonth()!==Mo)break;
+      var DD=byDate[di]||[],cls="mcell"+(dt.getMonth()!==Mo?" out":"")+(di===tdy?" today":"")+(DD.length?" fd":"");
+      cells+='<div class="'+cls+'"><div class="mhd"><span>'+dt.getDate()+'.'+(dt.getMonth()+1)+'.</span>'+DD.map(function(d){return '<b>'+esc(d.label||"")+'</b>';}).join(" ")+'</div>'+
+        DD.map(function(d){var p8=0;d.rows.forEach(function(r){if(r.type==="shot")p8+=eighths(r.len)||0;});
+          var sh=d.rows.filter(function(r){return r.type==="shot"&&r.from;}),t0=d.shiftFrom||(sh[0]&&sh[0].from)||"",t1=d.shiftTo||(sh.length?sh[sh.length-1].to:"")||"";
+          return '<button class="minfo" data-act="mgo" data-day="'+d.id+'">'+(t0?'<b>'+esc(t0)+(t1?'–'+esc(t1):'')+'</b> ':'')+(p8?'<span>'+f8(p8)+' str.</span>':'')+(d.loc?'<i>'+esc(d.loc)+'</i>':'')+'</button>'+
+            d.rows.map(function(r){
+              if(r.type==="shot"){var cm=String(r.roles||"").split(",").map(function(x){return x.trim();}).filter(Boolean).some(function(a){return !!commitFor(a,d);});
+                return '<button class="mrow'+(r.status==="done"?' done':r.status==="partial"?' part':r.status==="moved"?' moved':r.status==="rolling"?' roll':'')+'" data-act="chrogo" data-day="'+d.id+'" data-id="'+r.id+'"><span><b>'+esc(r.scene||"–")+'</b>: '+esc(r.motif||"")+'</span>'+(cm?'<i class="mcm" title="Závazek herce"></i>':'')+'</button>';}
+              if(!s.notes)return "";
+              if(isCommit(r))return '<button class="mrow mnote mcommit" data-act="chrogo" data-day="'+d.id+'" data-id="'+r.id+'"><span><b>ZÁVAZEK</b> '+esc(commitText(r))+'</span></button>';
+              return '<button class="mrow mnote" data-act="chrogo" data-day="'+d.id+'" data-id="'+r.id+'"><span>'+(r.from&&!r.noTime?esc(r.from)+' ':'')+'<b>'+esc(r.kind||"")+'</b>'+(r.text?' '+esc(r.text):'')+'</span></button>';}).join("");}).join("")+'</div>';}
+    b='<div class="mtop"><button class="btn" data-act="mprev" aria-label="Předchozí měsíc">‹</button><h2>'+MN2[Mo]+' '+Y+'</h2><button class="btn" data-act="mnext" aria-label="Další měsíc">›</button>'+
+      '<div class="seg"><button class="btn sm'+(!s.notes?' on':'')+'" data-act="mnotes" data-v="0">Bez poznámek</button><button class="btn sm'+(s.notes?' on':'')+'" data-act="mnotes" data-v="1">S poznámkami</button></div>'+
+      '<span class="memo2">'+inM+' natáč. dní · '+f8(e8)+' str.</span></div>'+
+      '<div class="mgrid">'+["Po","Út","St","Čt","Pá","So","Ne"].map(function(x){return '<div class="mdow">'+x+'</div>';}).join("")+cells+'</div>'+
+      '<p class="memo2"><i class="mcm"></i> herec v obrazu má ten den závazek · klepnutím na obraz přejdeš na natáčecí den</p>'+
+      '<div class="actions"><div class="grp"></div><div class="grp"><button class="btn" data-act="close">Zavřít</button></div></div>';
+    return '<div class="veil" data-act="veil"><div class="sheet wide chrfull mfull" role="dialog" aria-modal="true">'+b+'</div></div>';
   }
   if(s.kind==="chrono"){
     var CL=chronoList(), eps={}, mode=s.mode||"all"; ui.chronoL=CL;
@@ -3409,6 +3446,10 @@ function act(a,id,el){
     case "mnopen": mnOpenKey(el.getAttribute("data-k"),el.getAttribute("data-sc")); break;
     case "mnassign": mnAssign(el.getAttribute("data-k")); break;
     case "shotlist": ui.planMenu=false; ui.sheet={kind:"shotlist"}; render(); break;
+    case "month":{ui.planMenu=false;var vd=day()||viewerDay(),bd=(vd&&vd.date)||todayISO();ui.sheet={kind:"month",ym:bd.slice(0,7),notes:LS.getItem("nd.mnotes")==="1"};render();break;}
+    case "mprev": case "mnext":{var q=ui.sheet.ym.split("-"),dm=new Date(+q[0],+q[1]-1+(a==="mnext"?1:-1),1);ui.sheet.ym=dm.getFullYear()+"-"+pad(dm.getMonth()+1);render();break;}
+    case "mnotes": ui.sheet.notes=el.getAttribute("data-v")==="1";try{LS.setItem("nd.mnotes",ui.sheet.notes?"1":"0");}catch(_){}render();break;
+    case "mgo":{var md=el.getAttribute("data-day");ui.dayId=md;ui.dayPicked=true;ls("nd.day",md);ui.sheet=null;render();window.scrollTo(0,0);break;}
     case "chrono": ui.planMenu=false; ui.sheet={kind:"chrono",q:"",mode:"all"}; render(); filterChrono(); break;
     case "chromode": ui.sheet.mode=el.getAttribute("data-m"); var sy=(document.querySelector(".chrlist")||{}).scrollTop||0; render(); filterChrono(); break;
     case "chrogo":{ var did=el.getAttribute("data-day"), rid=el.getAttribute("data-id"); ui.dayId=did; ui.dayPicked=true; ls("nd.day",did); ui.sheet=null; ui.showDone=true; render();
