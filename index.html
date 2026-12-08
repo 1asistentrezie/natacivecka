@@ -434,7 +434,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--in
 .mrow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow.done{background:#DDF3E4}.mrow.part{background:#FFF3C4}.mrow.moved{background:#F2F2F2;text-decoration:line-through;opacity:.6}.mrow.roll{background:#D7ECFF}
 .mrow.mnote{background:#FFF1DE;font-size:12px;color:#6B4A1A}.mrow.mcommit{background:#FDE3E1;color:#B3261E}
 .mcm{display:inline-block;width:11px;height:11px;background:#D93025;flex:none;vertical-align:middle}
-.sheet.chrfull{width:min(1400px,100%);max-height:96vh}.chrfull .chrlist{max-height:72vh;overflow:auto}.chr2{margin:0 0 14px}.chr2 .rows{margin:0;padding:0}.chr2 .row{margin:0}.chwhen{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:6px 12px;border:0;border-radius:10px 10px 0 0;background:#2B2B2B;color:#fff;cursor:pointer}.chwhen.none{background:#777;cursor:default}.chwhen b{font-weight:800}.chwhen .chgo{opacity:.7;font-size:13px;white-space:nowrap}.chwhen .cdone{color:#7BE495}.chwhen .cpart{color:#F7D154}.chwhen .cmoved{color:#FF8A80}.chwhen .croll{color:#7FC8FF}
+.sheet.chrfull{width:min(1400px,100%);max-height:96vh}
+.sheet.mfull{height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);max-height:none;margin-top:env(safe-area-inset-top);display:flex;flex-direction:column;overflow:hidden;gap:8px;padding-top:14px}
+.sheet.mfull .mtop{flex:none;position:relative;z-index:2;margin:0}.sheet.mfull .mgrid{flex:1 1 auto;min-height:0;max-height:none;align-content:start;grid-auto-rows:max-content}.sheet.mfull>.memo2,.sheet.mfull>.actions{flex:none;margin:0}.chrfull .chrlist{max-height:72vh;overflow:auto}.chr2{margin:0 0 14px}.chr2 .rows{margin:0;padding:0}.chr2 .row{margin:0}.chwhen{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:6px 12px;border:0;border-radius:10px 10px 0 0;background:#2B2B2B;color:#fff;cursor:pointer}.chwhen.none{background:#777;cursor:default}.chwhen b{font-weight:800}.chwhen .chgo{opacity:.7;font-size:13px;white-space:nowrap}.chwhen .cdone{color:#7BE495}.chwhen .cpart{color:#F7D154}.chwhen .cmoved{color:#FF8A80}.chwhen .croll{color:#7FC8FF}
 .obrtop{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
 .obrtop input{flex:1 1 auto;min-height:42px;border:1px solid var(--line);border-radius:6px;padding:0 12px;background:var(--bg);color:var(--ink);font:inherit}
 .obrlist{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -980,7 +982,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="8. 12. 19:40";
+var APP_BUILD="8. 12. 19:55";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
