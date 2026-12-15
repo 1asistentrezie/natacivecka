@@ -159,3 +159,7 @@
 .sbcnt{opacity:.55;font-weight:700;margin-left:2px}
 .sbcadd2{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #bbb;border-radius:6px;margin-top:4px;color:#1B1F22;background:#fff}
 .sbpop.menu{position:relative;left:auto!important;right:auto!important;top:auto;width:auto;max-width:360px;margin:4px 0 8px;z-index:5}
+.sbswl{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;font-weight:700;margin:2px 4px}
+.sbsw{display:flex;gap:6px;flex-wrap:wrap;padding:0 4px 6px;border-bottom:1px solid #eee}
+.sbswb{width:32px;height:32px;border-radius:50%;border:2px solid #ccc;cursor:pointer;font-size:14px;color:#888;padding:0}.sbswb.on{border-color:#1B1F22;box-shadow:0 0 0 2px #fff inset}
+.sbtint{border-radius:4px;padding-left:4px;padding-right:4px;margin:1px 0}
