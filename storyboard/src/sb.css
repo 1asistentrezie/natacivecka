@@ -138,3 +138,19 @@
 .sbpr .ck{width:24px;height:24px;border:2px solid #2E7D4F;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#2E7D4F;font-weight:900;flex:none}
 .sbpr .t{width:100px;flex:none;font-weight:700}.sbpr .n{width:80px;flex:none}.sbpr img{width:96px;height:54px;object-fit:cover;border-radius:4px;flex:none}.noimg.sm{width:96px;height:54px}
 .sbpr .dsc{flex:1;min-width:0}.sbpr.note{background:#FBD9A8;color:#5a3a0a;opacity:1}
+/* složka záběru: výběr jako rozbalovací seznam s hledáním, menu položky */
+.sbcell{position:relative}
+.sbcard .bkc.hl{background:#FFF3CC}
+.sbpop{position:absolute;left:6px;top:calc(100% - 4px);z-index:20;width:min(360px,90vw);background:#fff;color:#1B1F22;border:1px solid #ccc;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:10px;display:flex;flex-direction:column;gap:8px}
+.sbpopq{font:inherit;font-size:17px;padding:9px 12px;border:1px solid #bbb;border-radius:8px;width:100%;box-sizing:border-box;color:#1B1F22;background:#fff}
+.sbpopl{display:flex;flex-direction:column;gap:3px;max-height:46vh;overflow:auto}
+.sbpopi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:17px;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:#1B1F22;cursor:pointer}
+.sbpopi[hidden]{display:none}
+.sbpopi.on{background:#FFF3CC}.sbpopi .cb{width:24px;height:24px;border:2px solid #555;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}.sbpopi.on .cb{background:#1B1F22;color:#fff;border-color:#1B1F22}
+.sbpopi .nm{display:flex;align-items:center;gap:8px;min-width:0}.sbnum{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 4px;background:#1B1F22;color:#F7D154;font-style:normal;font-weight:800;border-radius:4px;font-size:15px}
+.sbpopi.add{color:#1747A6;font-weight:700}.sbpopi.danger{color:#D93025}
+.sbpop.menu .sbpopi{font-size:16px}.sbpoph{display:flex;align-items:center;gap:8px;font-size:17px;padding:2px 4px 6px;border-bottom:1px solid #eee}
+.sbpopok{align-self:flex-end}
+.sbcard [data-act="sbitm"]{cursor:pointer}
+.sbcard .bkrole .sbnum{margin-right:6px}
+.bkgrid.b2 .sbcell:last-child .sbpop,.bkpanel:last-child .sbcell .sbpop{left:auto;right:6px}
