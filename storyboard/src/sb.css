@@ -120,3 +120,10 @@
 @media (min-width:760px) and (max-width:1023px){.row.shot.sbr{grid-template-columns:0 92px 56px minmax(0,1fr) 34px!important}.row.shot.sbr .time{padding:4px 2px 4px 6px}}
 .sbl .sbbub{display:block;width:max-content;max-width:100%;background:var(--chip,#ECEAE4);border:1px solid var(--line,#ccc);border-radius:5px;padding:1px 7px;margin:2px 0;font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
 .sbcedit{flex-direction:column;flex-wrap:nowrap;align-items:flex-start}.sbcedit .sbch{width:max-content;max-width:100%;text-align:left}
+.sbtyp3{display:inline-block;background:#1d1d1d;color:#fff;border-radius:4px;padding:0 6px;font-size:12px;letter-spacing:.05em;margin-right:4px;vertical-align:1px}
+.no .sbno{color:#1747A6!important}
+/* klasické řádky obrazů: méně mezer, víc místa pro děj */
+.row.shot:not(.sbr){column-gap:8px!important;padding-left:6px!important;padding-right:6px!important}
+@media (min-width:1024px){.row.shot:not(.sbr){grid-template-columns:0 minmax(98px,max-content) 90px 80px minmax(0,1fr) 82px 44px 140px!important}}
+@media (min-width:760px) and (max-width:1023px){.row.shot:not(.sbr){grid-template-columns:0 92px 84px 78px minmax(0,1fr) 78px 104px!important}}
+.row.shot:not(.sbr) .mr{column-gap:10px!important}

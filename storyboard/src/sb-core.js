@@ -347,3 +347,5 @@ function sbCardHTML(s){var x=rowById(s.id);if(!x)return "";var r=x.r,o=canEdit?s
   return '<div class="sbcveil"><div class="sheet wide bksheet sbcsheet" role="dialog" aria-modal="true">'+b+'</div></div>';}
 function sbCardPos(){var sh=document.querySelector(".sbcsheet");if(!sh)return;var a=document.querySelector('[data-act="planmenu"]'),t=a?a.getBoundingClientRect().bottom+8:90;sh.style.top=Math.max(8,Math.round(t))+"px";}
 window.addEventListener("resize",sbCardPos);window.addEventListener("scroll",sbCardPos,{passive:true});
+
+function sbDejHTML(r){return '<span class="dej dej-out sbdej">'+(r.sbType?'<b class="sbtyp3">'+esc(r.sbType)+'</b> ':'')+esc(r.desc||"")+'</span>';}

@@ -120,6 +120,13 @@
 @media (min-width:760px) and (max-width:1023px){.row.shot.sbr{grid-template-columns:0 92px 56px minmax(0,1fr) 34px!important}.row.shot.sbr .time{padding:4px 2px 4px 6px}}
 .sbl .sbbub{display:block;width:max-content;max-width:100%;background:var(--chip,#ECEAE4);border:1px solid var(--line,#ccc);border-radius:5px;padding:1px 7px;margin:2px 0;font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
 .sbcedit{flex-direction:column;flex-wrap:nowrap;align-items:flex-start}.sbcedit .sbch{width:max-content;max-width:100%;text-align:left}
+.sbtyp3{display:inline-block;background:#1d1d1d;color:#fff;border-radius:4px;padding:0 6px;font-size:12px;letter-spacing:.05em;margin-right:4px;vertical-align:1px}
+.no .sbno{color:#1747A6!important}
+/* klasické řádky obrazů: méně mezer, víc místa pro děj */
+.row.shot:not(.sbr){column-gap:8px!important;padding-left:6px!important;padding-right:6px!important}
+@media (min-width:1024px){.row.shot:not(.sbr){grid-template-columns:0 minmax(98px,max-content) 90px 80px minmax(0,1fr) 82px 44px 140px!important}}
+@media (min-width:760px) and (max-width:1023px){.row.shot:not(.sbr){grid-template-columns:0 92px 84px 78px minmax(0,1fr) 78px 104px!important}}
+.row.shot:not(.sbr) .mr{column-gap:10px!important}
 
 </style>
 <title>Marika Storyboard</title>
@@ -1453,10 +1460,10 @@ function rowHTML(r){if(r.sbVirt&&canEdit){canEdit=false;try{return rowHTML(r);}f
   else state=r.status?'<span class="stav s-'+r.status+'">'+inner+'</span>':'<span class="wait">čeká</span>';
   return '<li class="row shot'+(r.sbNo&&!r.sbVirt?' sbr':'')+(r.status==="rolling"?' current':'')+(r.status==="done"?' done':'')+(r.status==="moved"?' moved':'')+(r.status==="partial"?' partial':'')+'" data-id="'+r.id+'">'+h+
     '<span class="time'+paceCls(r)+'"'+tapAttr+'><span>'+(time||"—")+'</span>'+(spanMin(r.from,r.to)!=null?'<span class="dur">'+fmtDur(spanMin(r.from,r.to))+'</span>':'')+wxRowHTML(r)+paceHTML(r)+planLine(r)+'</span>'+
-    '<span class="no'+(String(r.scene||"").length>6?' sz-l':String(r.scene||"").length>4?' sz-m':'')+'"'+tapAttr+'><small>'+(r.sbNo?'ZÁBĚR':'OBRAZ')+'</small>'+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>'+(r.sbType?'<b class="sbtyp2">'+esc(r.sbType)+'</b>':''):'')+'</span>'+
+    '<span class="no'+(String(r.scene||"").length>6?' sz-l':String(r.scene||"").length>4?' sz-m':'')+'"'+tapAttr+'><small>'+(r.sbNo?'ZÁBĚR':'OBRAZ')+'</small>'+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>':'')+'</span>'+
     infoHTML(r,tapAttr)+
     '<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+
-      dejHTML(r,"dej-in")+'</span>'+dejHTML(r,"dej-out")+
+      dejHTML(r,"dej-in")+'</span>'+(r.sbNo?sbDejHTML(r):dejHTML(r,"dej-out"))+
     '<span class="roles"'+(r.sbNo&&canEdit?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'>'+roles+'</span>'+(r.sbNo?sbX2HTML(r):'')+'</span>'+
     bookHTML(r)+mvHTML(r)+'<span class="state">'+state+'</span></li>';
 }
@@ -4313,6 +4320,8 @@ function sbCardHTML(s){var x=rowById(s.id);if(!x)return "";var r=x.r,o=canEdit?s
   return '<div class="sbcveil"><div class="sheet wide bksheet sbcsheet" role="dialog" aria-modal="true">'+b+'</div></div>';}
 function sbCardPos(){var sh=document.querySelector(".sbcsheet");if(!sh)return;var a=document.querySelector('[data-act="planmenu"]'),t=a?a.getBoundingClientRect().bottom+8:90;sh.style.top=Math.max(8,Math.round(t))+"px";}
 window.addEventListener("resize",sbCardPos);window.addEventListener("scroll",sbCardPos,{passive:true});
+
+function sbDejHTML(r){return '<span class="dej dej-out sbdej">'+(r.sbType?'<b class="sbtyp3">'+esc(r.sbType)+'</b> ':'')+esc(r.desc||"")+'</span>';}
 
 if(standalone)goStandalone(); else if(WEB)webConnect(); else connect(0);
 })();

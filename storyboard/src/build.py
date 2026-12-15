@@ -28,13 +28,14 @@ i = s.rindex("if(standalone)goStandalone(); else if(WEB)webConnect(); else conne
 s = s[:i] + core + "\n" + s[i:]
 # řádek záběru: obrázek, číslo záběru, doplňky
 R("""<small>OBRAZ</small>'+esc(r.scene||"–")+'</span>'""",
-  """<small>'+(r.sbNo?'ZÁBĚR':'OBRAZ')+'</small>'+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>'+(r.sbType?'<b class="sbtyp2">'+esc(r.sbType)+'</b>':''):'')+'</span>'""")
+  """<small>'+(r.sbNo?'ZÁBĚR':'OBRAZ')+'</small>'+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>':'')+'</span>'""")
 R("""'<span class="mr"><span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+""",
   """'<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+""")
 R("""'<span class="roles"'+tapAttr+'>'+roles+'</span></span>'+""", """'<span class="roles"'+(r.sbNo&&canEdit?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'>'+roles+'</span>'+(r.sbNo?sbX2HTML(r):'')+'</span>'+""")
 # pole verze plánu + Kategorie
 R("""'<span class="planver" title="Verze natáčecího plánu">Plán: '+esc(d.planVer||S.plan.version)+'</span>':'')+""", """'<span class="planver" data-full="Verze plánu: '+esc(d.planVer||S.plan.version)+'" title="Verze natáčecího plánu (podrž pro celý text)">Plán: '+esc(d.planVer||S.plan.version)+'</span>':'')+(canEdit?'<button class="btn planbtn sbcatbtn" data-act="sbcat">Kategorie</button>':'')+""")
 R("""'<li class="row shot'""", """'<li class="row shot'+(r.sbNo&&!r.sbVirt?' sbr':'')""")
+R('dejHTML(r,"dej-out")', '(r.sbNo?sbDejHTML(r):dejHTML(r,"dej-out"))')
 # menu Plán: plán se bere z Mariky
 R("""<button data-act="editday" role="menuitem">Upravit den</button><button data-act="newday" role="menuitem">+ Nový den</button><button data-act="planupdopen" role="menuitem">Aktualizovat podle nové verze<small>vložit aktuální plán (PDF)</small></button>""",
   """<button data-act="sblistopen" role="menuitem">Storyboardy<small>nahrát PDF, upravit záběry</small></button><button data-act="sbpull" role="menuitem">Načíst změny z Mariky<small>plán se bere z aplikace Marika</small></button>""")
