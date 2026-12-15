@@ -53,13 +53,13 @@ function sbApply(M,at){if(!M||!M.days)return;SB_M=M;try{LS.setItem("nd.sbsrc",JS
 /* znovu rozložit podle aktuálního storyboardu (bez stahování z Mariky) */
 function sbRefresh(){if(!SB_M){try{var c=JSON.parse(LS.getItem("nd.sbsrc")||"null");if(c){SB_M=c.m;S.sbSrcAt=S.sbSrcAt||c.at;}}catch(_){}}
   if(SB_M)sbApply(SB_M,S.sbSrcAt||0);else{changed();sbPull(true);}}
-function sbPull(force){if(!(WEB&&SB&&canEdit)||navigator.onLine===false)return Promise.resolve();if(sbPulling)return sbPulling;
+function sbPull(force){sbErr="";if(!(WEB&&SB&&canEdit)){sbErr="nejsi přihlášený jako editor";return Promise.resolve();}if(navigator.onLine===false){sbErr="nejsi online";return Promise.resolve();}if(sbPulling)return sbPulling;
   sbPulling=SB.from("plan").select("json,saved_at").eq("id",SB_SRC).maybeSingle().then(function(r){
-    if(r.error||!r.data){if(r.error)console.warn("sb pull",r.error);return;}
+    if(r.error){sbErr=r.error.message||String(r.error);return;}if(!r.data){sbErr="plán Mariky nenalezen";return;}
     var at=+r.data.saved_at||0;if(!force&&at===+S.sbSrcAt)return;
-    var M=JSON.parse(r.data.json);if(ui.sheet&&ui.sheet.kind!=="sblist"){SB_M=M;sbLater=at;return;}sbApply(M,at);
-  }).catch(function(e){console.warn("sb pull",e);}).then(function(){sbPulling=null;});return sbPulling;}
-var sbLater=0;
+    var M=typeof r.data.json==="string"?JSON.parse(r.data.json):JSON.parse(JSON.stringify(r.data.json));if(!M||!M.days){sbErr="v Marice není žádný plán";return;}if(ui.sheet&&ui.sheet.kind!=="sblist"){SB_M=M;sbLater=at;return;}sbApply(M,at);
+  }).catch(function(e){console.warn("sb pull",e);sbErr=String(e&&e.message||e);}).then(function(){sbPulling=null;});return sbPulling;}
+var sbLater=0,sbErr="";
 function sbPoll(){if(sbPollT)return;sbPollT=setInterval(function(){if(!canEdit||document.visibilityState!=="visible")return;
   if(sbLater&&!ui.sheet){var a=sbLater;sbLater=0;sbApply(SB_M,a);return;}
   SB.from("plan").select("saved_at").eq("id",SB_SRC).maybeSingle().then(function(r){if(r&&r.data&&+r.data.saved_at!==+S.sbSrcAt)sbPull(true);});},20000);
@@ -193,7 +193,7 @@ function sbEdCollect(){var s=ui.sheet;if(!s||s.kind!=="sbed")return;var sc=sbSce
 function sbAct(a,el){var s=ui.sheet,i=el?+el.getAttribute("data-i"):-1;
   switch(a){
     case "sblistopen": ui.planMenu=false;ui.sheet={kind:"sblist"};render();return true;
-    case "sbpull": ui.planMenu=false;toast("Načítám plán z Mariky…");sbPull(true).then(function(){toast("Plán z Mariky je aktuální");});return true;
+    case "sbpull": ui.planMenu=false;toast("Načítám plán z Mariky…");sbPull(true).then(function(){toast(sbErr?"Plán z Mariky se nepodařilo načíst: "+sbErr:"Plán z Mariky načten ("+S.days.length+" dní)");});return true;
     case "sbpick": sbPick();return true;
     case "sbsave": sbSaveImport();return true;
     case "sbed": ui.sheet={kind:"sbed",sc:el.getAttribute("data-sc")};render();var sw=document.querySelector(".sbwrap");if(sw)sw.scrollTop=0;return true;
