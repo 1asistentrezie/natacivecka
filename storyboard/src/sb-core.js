@@ -72,6 +72,7 @@ function sbXHTML(r){var x=r.sbX||{},o=[];if(r.sbType)o.push('<b class="sbtype">'
   ["tech","stunts","cars","note"].forEach(function(f){if(x[f])o.push('<span class="sbx sbx-'+f+'"><i>'+SB_FL[f]+'</i> '+esc(x[f])+'</span>');});
   return o.length?'<span class="sbxs">'+o.join("")+'</span>':"";}
 
+function sbX2HTML(r){var x=r.sbX||{};return '<span class="sbx2">'+["stunts","cars","tech","note"].map(function(f){return x[f]?'<span class="sbl sbl-'+f+'"><i>'+SB_FL[f]+'</i>'+esc(x[f])+'</span>':'';}).join("")+'</span>';}
 /* ---------- import PDF storyboardu ---------- */
 function sbPick(){var i=document.createElement("input");i.type="file";i.accept="application/pdf,.pdf";i.multiple=true;
   i.onchange=function(){var fs=[].slice.call(i.files||[]);if(fs.length)sbImport(fs);};i.click();}

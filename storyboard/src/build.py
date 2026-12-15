@@ -30,7 +30,9 @@ s = s[:i] + core + "\n" + s[i:]
 R("""<small>OBRAZ</small>'+esc(r.scene||"–")+'</span>'""",
   """<small>'+(r.sbNo?'ZÁBĚR':'OBRAZ')+'</small>'+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>':'')+'</span>'""")
 R("""'<span class="mr"><span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+""",
-  """'<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+sbXHTML(r)+""")
+  """'<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+(r.sbType?'<b class="sbtype">'+esc(r.sbType)+'</b>':'')+""")
+R("""'<span class="roles"'+tapAttr+'>'+roles+'</span></span>'+""", """'<span class="roles"'+tapAttr+'>'+roles+'</span>'+(r.sbNo?sbX2HTML(r):'')+'</span>'+""")
+R("""'<li class="row shot'""", """'<li class="row shot'+(r.sbNo&&!r.sbVirt?' sbr':'')""")
 # menu Plán: plán se bere z Mariky
 R("""<button data-act="editday" role="menuitem">Upravit den</button><button data-act="newday" role="menuitem">+ Nový den</button><button data-act="planupdopen" role="menuitem">Aktualizovat podle nové verze<small>vložit aktuální plán (PDF)</small></button>""",
   """<button data-act="sblistopen" role="menuitem">Storyboardy<small>nahrát PDF, upravit záběry</small></button><button data-act="sbpull" role="menuitem">Načíst změny z Mariky<small>plán se bere z aplikace Marika</small></button>""")

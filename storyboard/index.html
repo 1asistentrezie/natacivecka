@@ -42,6 +42,22 @@
 .sharebtn.sbmode{width:auto;height:auto;min-height:54px;min-width:62px;padding:4px 10px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:1px;border:2px solid #9B6BFF;color:#C9A8FF;background:#1B1430;border-radius:10px}
 .sharebtn.sbmode span{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1}
 .sharebtn.sbmode.classic{border-color:var(--line);color:var(--ink);background:var(--bg)}
+/* řádek záběru: bez Den/str./skriptového dne a ikon, místo nich údaje ze storyboardu */
+.row.shot.sbr>.info,.row.shot.sbr>.bk{display:none!important}
+.row.shot.sbr .sbtype{display:inline-block;margin:4px 0 0 6px;vertical-align:2px}
+.row.shot.sbr .motif{font-size:16px}
+.sbx2{grid-area:x;display:flex;flex-direction:column;gap:3px;min-width:0;font-size:13.5px;line-height:1.25}
+.sbl{display:block;border-left:3px solid #999;padding-left:6px;font-weight:600;overflow-wrap:anywhere}.sbl i{display:block;font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;font-weight:700}
+.sbl-stunts{border-color:#E5483D}.sbl-cars{border-color:#2BA3A0}.sbl-tech{border-color:#F08A24}.sbl-note{border-color:#8C969E}
+.row.shot.sbr .roles::before{content:"HERCI";flex-basis:100%;font-size:10px;letter-spacing:.08em;font-weight:700;opacity:.65}
+.row.shot.sbr .state .stav{font-size:12px;padding:4px 6px;min-height:0}.row.shot.sbr .state .stav span{font-size:12px}.row.shot.sbr .state .wait{font-size:12px}
+@media (min-width:760px){
+  .row.shot.sbr .mr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr);grid-template-areas:"motif roles x" "dej roles x";column-gap:14px;row-gap:3px;align-self:stretch}
+  .row.shot.sbr .mr.hassb{grid-template-columns:172px minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr);grid-template-areas:"sb motif roles x" "sb dej roles x"}}
+@media (min-width:1024px){.row.shot.sbr{grid-template-columns:30px minmax(104px,max-content) 88px minmax(0,1fr) 44px 112px}}
+@media (min-width:760px) and (max-width:1023px){.row.shot.sbr{grid-template-columns:22px 112px 74px minmax(0,1fr) 88px;grid-template-areas:"h time no mr state" "h mv no mr state";gap:6px 8px}.row.shot.sbr .time>span:first-child{font-size:17px}.row.shot.sbr .mr.hassb{grid-template-columns:128px minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr);column-gap:10px}.row.shot.sbr .sbimg img{width:128px;height:72px}.row.shot.sbr .no{font-size:26px}}
+@media (max-width:759px){.row.shot.sbr{grid-template-areas:"h time time mv" "h no motif state" "h sb sb sb" "h roles roles roles" "h x x x"}
+  .row.shot.sbr .sbimg{grid-area:sb;grid-column:auto}.row.shot.sbr .roles{grid-area:roles}.row.shot.sbr .dej-out,.row.shot.sbr .dej-in{grid-column:2/-1}}
 
 </style>
 <title>Marika Storyboard</title>
@@ -1373,13 +1389,13 @@ function rowHTML(r){if(r.sbVirt&&canEdit){canEdit=false;try{return rowHTML(r);}f
   if(canEdit&&!locked) state='<button class="stav s-'+(r.status||"none")+'" data-act="state" data-id="'+r.id+'">'+inner+'</button>';
   else if(canEdit&&locked) state='<span class="stav s-none locked" title="Nejdřív uzavřete předchozí obraz"><span>STAV</span><span class="t">po předchozím</span></span>';
   else state=r.status?'<span class="stav s-'+r.status+'">'+inner+'</span>':'<span class="wait">čeká</span>';
-  return '<li class="row shot'+(r.status==="rolling"?' current':'')+(r.status==="done"?' done':'')+(r.status==="moved"?' moved':'')+(r.status==="partial"?' partial':'')+'" data-id="'+r.id+'">'+h+
+  return '<li class="row shot'+(r.sbNo&&!r.sbVirt?' sbr':'')+(r.status==="rolling"?' current':'')+(r.status==="done"?' done':'')+(r.status==="moved"?' moved':'')+(r.status==="partial"?' partial':'')+'" data-id="'+r.id+'">'+h+
     '<span class="time'+paceCls(r)+'"'+tapAttr+'><span>'+(time||"—")+'</span>'+(spanMin(r.from,r.to)!=null?'<span class="dur">'+fmtDur(spanMin(r.from,r.to))+'</span>':'')+wxRowHTML(r)+paceHTML(r)+planLine(r)+'</span>'+
     '<span class="no'+(String(r.scene||"").length>6?' sz-l':String(r.scene||"").length>4?' sz-m':'')+'"'+tapAttr+'><small>'+(r.sbNo?'ZÁBĚR':'OBRAZ')+'</small>'+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>':'')+'</span>'+
     infoHTML(r,tapAttr)+
-    '<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+sbXHTML(r)+
+    '<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+(r.sbType?'<b class="sbtype">'+esc(r.sbType)+'</b>':'')+
       dejHTML(r,"dej-in")+'</span>'+dejHTML(r,"dej-out")+
-    '<span class="roles"'+tapAttr+'>'+roles+'</span></span>'+
+    '<span class="roles"'+tapAttr+'>'+roles+'</span>'+(r.sbNo?sbX2HTML(r):'')+'</span>'+
     bookHTML(r)+mvHTML(r)+'<span class="state">'+state+'</span></li>';
 }
 
@@ -3960,6 +3976,7 @@ function sbXHTML(r){var x=r.sbX||{},o=[];if(r.sbType)o.push('<b class="sbtype">'
   ["tech","stunts","cars","note"].forEach(function(f){if(x[f])o.push('<span class="sbx sbx-'+f+'"><i>'+SB_FL[f]+'</i> '+esc(x[f])+'</span>');});
   return o.length?'<span class="sbxs">'+o.join("")+'</span>':"";}
 
+function sbX2HTML(r){var x=r.sbX||{};return '<span class="sbx2">'+["stunts","cars","tech","note"].map(function(f){return x[f]?'<span class="sbl sbl-'+f+'"><i>'+SB_FL[f]+'</i>'+esc(x[f])+'</span>':'';}).join("")+'</span>';}
 /* ---------- import PDF storyboardu ---------- */
 function sbPick(){var i=document.createElement("input");i.type="file";i.accept="application/pdf,.pdf";i.multiple=true;
   i.onchange=function(){var fs=[].slice.call(i.files||[]);if(fs.length)sbImport(fs);};i.click();}
