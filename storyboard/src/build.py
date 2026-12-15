@@ -33,7 +33,7 @@ R("""'<span class="mr"><span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note
   """'<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+""")
 R("""'<span class="roles"'+tapAttr+'>'+roles+'</span></span>'+""", """'<span class="roles"'+(r.sbNo&&canEdit?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'>'+roles+'</span>'+(r.sbNo?sbX2HTML(r):'')+'</span>'+""")
 # pole verze plánu + Kategorie
-R("""'<span class="planver" title="Verze natáčecího plánu">Plán: '+esc(d.planVer||S.plan.version)+'</span>':'')+""", """'<span class="planver" data-full="Verze plánu: '+esc(d.planVer||S.plan.version)+'" title="Verze natáčecího plánu (podrž pro celý text)">Plán: '+esc(d.planVer||S.plan.version)+'</span>':'')+(canEdit?'<button class="btn planbtn sbcatbtn" data-act="sbcat">Kategorie</button>':'')+""")
+R("""'<span class="planver" title="Verze natáčecího plánu">Plán: '+esc(d.planVer||S.plan.version)+'</span>':'')+""", """'<span class="planver" data-full="Verze plánu: '+esc(d.planVer||S.plan.version)+'" title="Verze natáčecího plánu (podrž pro celý text)">Plán: '+esc(d.planVer||S.plan.version)+'</span>':'')+(canEdit?'<button class="btn planbtn sbcatbtn" data-act="sbcat">Složky</button>':'')+""")
 R("""'<li class="row shot'""", """'<li class="row shot'+(r.sbNo&&!r.sbVirt?' sbr':'')""")
 R('dejHTML(r,"dej-out")', '(r.sbNo?sbDejHTML(r):dejHTML(r,"dej-out"))')
 # menu Plán: plán se bere z Mariky

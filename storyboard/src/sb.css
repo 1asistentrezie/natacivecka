@@ -79,7 +79,7 @@
 .sbfull .seg{display:flex;gap:4px}.sbfull .seg .btn.on{background:var(--accent,#F7D154);color:#111;border-color:var(--accent,#F7D154)}
 /* složka záběru */
 .sbcveil{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.35)}
-.sbcveil .sheet.sbcsheet{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));top:90px;width:auto;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;transform:none;animation:none}
+.sbcveil .sheet.sbcsheet{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));top:max(var(--sbtop,90px),calc(env(safe-area-inset-top) + 12px));width:auto;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;transform:none;animation:none}
 .sbcsheet .bkcard{zoom:.85;flex:1 1 auto;min-height:0;max-height:none!important;overflow:auto;-webkit-overflow-scrolling:touch}
 .sbcsheet .bkhd{position:sticky;top:0;z-index:2;flex-wrap:wrap;gap:8px}
 .sbcsheet .bkno small{font-size:.7em;margin-left:1px}
@@ -154,3 +154,8 @@
 .sbcard [data-act="sbitm"]{cursor:pointer}
 .sbcard .bkrole .sbnum{margin-right:6px}
 .bkgrid.b2 .sbcell:last-child .sbpop,.bkpanel:last-child .sbcell .sbpop{left:auto;right:6px}
+[data-lp]{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[data-lp]:active{background:#FFF3CC}
+.sbcnt{opacity:.55;font-weight:700;margin-left:2px}
+.sbcadd2{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #bbb;border-radius:6px;margin-top:4px;color:#1B1F22;background:#fff}
+.sbpop.menu{position:relative;left:auto!important;right:auto!important;top:auto;width:auto;max-width:360px;margin:4px 0 8px;z-index:5}
