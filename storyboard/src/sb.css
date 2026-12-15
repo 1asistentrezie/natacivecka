@@ -42,19 +42,26 @@
 .sharebtn.sbmode{width:auto;height:auto;min-height:54px;min-width:62px;padding:4px 10px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:1px;border:2px solid #9B6BFF;color:#C9A8FF;background:#1B1430;border-radius:10px}
 .sharebtn.sbmode span{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1}
 .sharebtn.sbmode.classic{border-color:var(--line);color:var(--ink);background:var(--bg)}
-/* řádek záběru: bez Den/str./skriptového dne a ikon, místo nich údaje ze storyboardu */
+/* řádek záběru: čas, obraz/záběr+typ, obrázek, celý popis děje, herci, kaskadéři, auta, technika, poznámka, stav */
 .row.shot.sbr>.info,.row.shot.sbr>.bk{display:none!important}
-.row.shot.sbr .sbtype{display:inline-block;margin:4px 0 0 6px;vertical-align:2px}
-.row.shot.sbr .motif{font-size:16px}
-.sbx2{grid-area:x;display:flex;flex-direction:column;gap:3px;min-width:0;font-size:13.5px;line-height:1.25}
-.sbl{display:block;border-left:3px solid #999;padding-left:6px;font-weight:600;overflow-wrap:anywhere}.sbl i{display:block;font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;font-weight:700}
+.row.shot.sbr .motif{display:none!important}
+.row.shot.sbr .time>span:first-child{font-size:16px!important;letter-spacing:-.01em}
+.row.shot.sbr .no{font-size:22px!important;line-height:1.05;padding:6px 2px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.row.shot.sbr .no small{font-size:9px}.row.shot.sbr .no .sbno{display:block;font-size:20px;margin:0}
+.sbtyp2{display:inline-block;margin-top:5px;background:#1d1d1d;color:#fff;border-radius:4px;padding:1px 6px;font-size:12px;letter-spacing:.05em}
+.row.shot.sbr .dej-out{display:block!important;grid-area:dej;height:auto!important;min-height:0!important;-webkit-mask-image:none!important;mask-image:none!important;-webkit-line-clamp:unset!important;overflow:visible!important;font-size:15px;line-height:1.35;color:var(--ink);font-style:normal;margin:0}
+.sbx2{grid-area:x;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;min-width:0;font-size:13.5px;line-height:1.25;align-self:start}
+.sbl{display:block;border-left:3px solid #999;padding-left:6px;font-weight:600;overflow-wrap:anywhere;min-width:0}.sbl.sbe{opacity:.35;font-weight:400}
+.sbl i{display:block;font-style:normal;font-size:9.5px;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase;opacity:.65;font-weight:700;margin-bottom:2px}
 .sbl-stunts{border-color:#E5483D}.sbl-cars{border-color:#2BA3A0}.sbl-tech{border-color:#F08A24}.sbl-note{border-color:#8C969E}
-.row.shot.sbr .roles::before{content:"HERCI";flex-basis:100%;font-size:10px;letter-spacing:.08em;font-weight:700;opacity:.65}
+.row.shot.sbr .roles{align-self:start}.row.shot.sbr .roles::before{content:"HERCI";flex-basis:100%;font-size:10px;letter-spacing:.08em;font-weight:700;opacity:.65}
 .row.shot.sbr .state .stav{font-size:12px;padding:4px 6px;min-height:0}.row.shot.sbr .state .stav span{font-size:12px}.row.shot.sbr .state .wait{font-size:12px}
 @media (min-width:760px){
-  .row.shot.sbr .mr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr);grid-template-areas:"motif roles x" "dej roles x";column-gap:14px;row-gap:3px;align-self:stretch}
-  .row.shot.sbr .mr.hassb{grid-template-columns:172px minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr);grid-template-areas:"sb motif roles x" "sb dej roles x"}}
-@media (min-width:1024px){.row.shot.sbr{grid-template-columns:30px minmax(104px,max-content) 88px minmax(0,1fr) 44px 112px}}
-@media (min-width:760px) and (max-width:1023px){.row.shot.sbr{grid-template-columns:22px 112px 74px minmax(0,1fr) 88px;grid-template-areas:"h time no mr state" "h mv no mr state";gap:6px 8px}.row.shot.sbr .time>span:first-child{font-size:17px}.row.shot.sbr .mr.hassb{grid-template-columns:128px minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr);column-gap:10px}.row.shot.sbr .sbimg img{width:128px;height:72px}.row.shot.sbr .no{font-size:26px}}
-@media (max-width:759px){.row.shot.sbr{grid-template-areas:"h time time mv" "h no motif state" "h sb sb sb" "h roles roles roles" "h x x x"}
-  .row.shot.sbr .sbimg{grid-area:sb;grid-column:auto}.row.shot.sbr .roles{grid-area:roles}.row.shot.sbr .dej-out,.row.shot.sbr .dej-in{grid-column:2/-1}}
+  .row.shot.sbr .mr{display:grid;grid-template-columns:minmax(0,1fr) 112px minmax(0,2.2fr);grid-template-areas:"dej roles x";column-gap:14px;align-self:stretch;align-items:start}
+  .row.shot.sbr .mr.hassb{grid-template-columns:150px minmax(0,1fr) 112px minmax(0,2.2fr);grid-template-areas:"sb dej roles x"}.row.shot.sbr .sbimg img{width:150px;height:85px}}
+@media (min-width:1024px){.row.shot.sbr{grid-template-columns:24px 88px 64px minmax(0,1fr) 44px 100px;gap:0 10px}}
+@media (min-width:760px) and (max-width:1023px){.row.shot.sbr .time>span:first-child{font-size:14px!important}.row.shot.sbr{grid-template-columns:18px 86px 58px minmax(0,1fr) 80px;grid-template-areas:"h time no mr state" "h mv no mr state";gap:6px 8px}
+  .row.shot.sbr .mr.hassb{grid-template-columns:120px minmax(0,1fr) 104px minmax(0,1.2fr);column-gap:8px}.row.shot.sbr .sbimg img{width:120px;height:68px}
+  .sbx2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:759px){.row.shot.sbr{grid-template-areas:"h time time mv" "h no dej state" "h sb sb sb" "h roles roles roles" "h x x x"}
+  .row.shot.sbr .sbimg{grid-area:sb;grid-column:auto}.row.shot.sbr .roles{grid-area:roles}.row.shot.sbr .dej-out{grid-area:dej}.row.shot.sbr .dej-in{display:none!important}.sbx2{grid-template-columns:repeat(2,minmax(0,1fr))}}

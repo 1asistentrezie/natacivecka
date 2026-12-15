@@ -28,9 +28,9 @@ i = s.rindex("if(standalone)goStandalone(); else if(WEB)webConnect(); else conne
 s = s[:i] + core + "\n" + s[i:]
 # řádek záběru: obrázek, číslo záběru, doplňky
 R("""<small>OBRAZ</small>'+esc(r.scene||"–")+'</span>'""",
-  """<small>'+(r.sbNo?'ZÁBĚR':'OBRAZ')+'</small>'+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>':'')+'</span>'""")
+  """<small>'+(r.sbNo?'ZÁBĚR':'OBRAZ')+'</small>'+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>'+(r.sbType?'<b class="sbtyp2">'+esc(r.sbType)+'</b>':''):'')+'</span>'""")
 R("""'<span class="mr"><span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+""",
-  """'<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+(r.sbType?'<b class="sbtype">'+esc(r.sbType)+'</b>':'')+""")
+  """'<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+""")
 R("""'<span class="roles"'+tapAttr+'>'+roles+'</span></span>'+""", """'<span class="roles"'+tapAttr+'>'+roles+'</span>'+(r.sbNo?sbX2HTML(r):'')+'</span>'+""")
 R("""'<li class="row shot'""", """'<li class="row shot'+(r.sbNo&&!r.sbVirt?' sbr':'')""")
 # menu Plán: plán se bere z Mariky
