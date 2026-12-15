@@ -96,11 +96,13 @@ function sbParse(doc){return pdfjs().then(function(L){var res={scene:"",title:""
       var st=[],m=[1,0,0,1,0,0],imgs=[];
       ol.fnArray.forEach(function(f,i){var a=ol.argsArray[i];if(f===O.save)st.push(m.slice());else if(f===O.restore)m=st.pop()||m;else if(f===O.transform)m=mul(m,a);
         else if(f===O.paintImageXObject||f===O.paintJpegXObject||f===O.paintInlineImageXObject||f===O.paintImageXObjectRepeat){var px=[m[4],m[4]+m[0],m[4]+m[2],m[4]+m[0]+m[2]],py=[m[5],m[5]+m[1],m[5]+m[3],m[5]+m[1]+m[3]],x0=Math.min.apply(null,px),x1=Math.max.apply(null,px),y0=H-Math.max.apply(null,py),y1=H-Math.min.apply(null,py);
-          if(x1>W*.45&&(x1-x0)>40&&(y1-y0)>30)imgs.push({x0:Math.max(x0,W*.45),x1:Math.min(x1,W),y0:Math.max(0,y0),y1:Math.min(H,y1)});}});
+          if((x1-x0)>60&&(y1-y0)>40)imgs.push({x0:Math.max(0,x0),x1:Math.min(x1,W),y0:Math.max(0,y0),y1:Math.min(H,y1),right:x0>W*.4});}});
+      /* obrázek přesahující pod text vlevo (oříznutý v PDF) → začít až za textem */
+      imgs.forEach(function(im){var te=0;its.forEach(function(t){if(t.y>im.y0+2&&t.y-t.h<im.y1-2&&t.x<im.x0+(im.x1-im.x0)/2)te=Math.max(te,t.x+t.w);});if(te>im.x0)im.x0=Math.min(te+4,im.x1-60);});
       imgs.sort(function(a,b){return a.y0-b.y0;});
       imgs=imgs.filter(function(im,i){return !imgs.slice(0,i).some(function(o){return Math.abs(o.y0-im.y0)<4&&Math.abs(o.y1-im.y1)<4;});});
       imgs.forEach(function(im,i){if(imgs[i+1]&&im.y1>imgs[i+1].y0)im.y1=imgs[i+1].y0;});
-      imgs.forEach(function(im){if((im.x1-im.x0)<(im.y1-im.y0)*1.2){im.x0=W*.45;im.x1=W;}});
+      imgs.forEach(function(im){if(im.right&&(im.x1-im.x0)<(im.y1-im.y0)*1.2){im.x0=W*.45;im.x1=W;}});
       /* záběry */
       var RX=/^(\d{1,3}[a-z]?)\s*([A-Z][A-Z0-9]{0,5})?\s*[-–—:]\s*(.*)$/,blocks=[],cur=null;
       lines.forEach(function(l){var mm=RX.exec(l.s);
@@ -123,7 +125,7 @@ function sbCrop(cv,im,sc){var x=Math.floor(im.x0*sc),y=Math.floor(im.y0*sc),w=Ma
   var ink=function(i){return d[i]<236||d[i+1]<236||d[i+2]<236;};
   var rowInk=function(yy){for(var xx=0;xx<w;xx+=3)if(ink((yy*w+xx)*4))return true;return false;},colInk=function(xx){for(var yy=top;yy<=bot;yy+=3)if(ink((yy*w+xx)*4))return true;return false;};
   while(top<bot&&!rowInk(top))top++;while(bot>top&&!rowInk(bot))bot--;while(lef<rig&&!colInk(lef))lef++;while(rig>lef&&!colInk(rig))rig--;
-  if((rig-lef+1)<(bot-top+1)*1.3){var want=Math.round((bot-top+1)*16/9),cx0=x+Math.round((lef+rig)/2)-Math.round(want/2);cx0=Math.max(Math.floor(cv.width*.45),Math.min(cx0,cv.width-want));if(want<=cv.width*.56){x=cx0;lef=0;rig=want-1;w=want;}}
+  if((rig-lef+1)<(bot-top+1)*1.3){var want=Math.round((bot-top+1)*16/9),cx0=x+Math.round((lef+rig)/2)-Math.round(want/2);cx0=Math.max(0,Math.min(cx0,cv.width-want));if(want<=cv.width){x=cx0;lef=0;rig=want-1;w=want;}}
   var cw=rig-lef+1,ch=bot-top+1,k=Math.min(1,1000/cw),o=document.createElement("canvas");o.width=Math.round(cw*k);o.height=Math.round(ch*k);
   o.getContext("2d").drawImage(cv,x+lef,y+top,cw,ch,0,0,o.width,o.height);
   return new Promise(function(ok){o.toBlob(function(b){ok(b);},"image/jpeg",.82);});}
@@ -153,7 +155,7 @@ function sbSuggest(k,f){var c=(brkData(k)||{}).c||{},o=(sbCats()[f]||[]).slice()
 /* ---------- okna ---------- */
 function sbSheetHTML(s){if(s.kind==="sbprint")return sbPrintSheetHTML(s);var ch=sbCatSheetHTML(s);if(ch!==null)return ch;
   if(s.kind==="sblist"){var D=sbData(),ks=Object.keys(D.scenes).sort(function(a,b){return (parseInt(a,10)||0)-(parseInt(b,10)||0)||(a<b?-1:1);});
-    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 15. 12. 21:45</span><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
+    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 15. 12. 21:55</span><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
       '<div class="sbwrap">'+(ks.length?ks.map(function(k){var sc=D.scenes[k],pl=[];S.days.forEach(function(d){if(d.rows.some(function(r){return r.type==="shot"&&sbNorm(r.scene)===k;}))pl.push(d.label||fmtDate(d.date));});
         return '<div class="sbli"><div class="sblh"><b>Obraz '+esc(k)+'</b><span>'+sc.shots.length+' záběrů'+(pl.length?' · točí se: '+esc(pl.join(", ")):' · zatím není v plánu')+'</span><button class="btn" data-act="sbed" data-sc="'+esc(k)+'">Upravit záběry</button><button class="btn danger" data-act="sbscdel" data-sc="'+esc(k)+'">Smazat</button></div>'+
           '<div class="sbstrip">'+sc.shots.map(function(x){return '<figure data-act="sbed" data-sc="'+esc(k)+'">'+(x.img?'<img src="'+esc(x.img)+'" loading="lazy" alt="">':'<span class="noimg">bez obrázku</span>')+'<figcaption>'+esc(k+"/"+x.no)+' '+esc(x.type||"")+'</figcaption></figure>';}).join("")+'</div></div>';}).join(""):
