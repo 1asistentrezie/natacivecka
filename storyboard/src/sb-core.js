@@ -52,7 +52,7 @@ function sbApply(M,at){if(!M||!M.days)return;SB_M=M;try{LS.setItem("nd.sbsrc",JS
   if(!ui.dayPicked||!S.days.some(function(x){return x.id===ui.dayId;}))ui.dayId=viewerDay().id;
   if(before!==JSON.stringify({d:S.days,p:S.project,c:S.cast,b:S.brk}))changed();else render();}
 /* znovu rozložit podle aktuálního storyboardu (bez stahování z Mariky) */
-function sbRefresh(){if(!SB_M){try{var c=JSON.parse(LS.getItem("nd.sbsrc")||"null");if(c){SB_M=c.m;S.sbSrcAt=S.sbSrcAt||c.at;}}catch(_){}}
+function sbRefresh(){var cw=document.querySelector(".sbcsheet .bkcard"),cy=cw?cw.scrollTop:0;setTimeout(function(){var c2=document.querySelector(".sbcsheet .bkcard");if(c2)c2.scrollTop=cy;},0);if(!SB_M){try{var c=JSON.parse(LS.getItem("nd.sbsrc")||"null");if(c){SB_M=c.m;S.sbSrcAt=S.sbSrcAt||c.at;}}catch(_){}}
   if(SB_M)sbApply(SB_M,S.sbSrcAt||0);else{changed();sbPull(true);}}
 function sbPull(force){sbErr="";if(!(WEB&&SB&&canEdit)){sbErr="nejsi přihlášený jako editor";return Promise.resolve();}if(navigator.onLine===false){sbErr="nejsi online";return Promise.resolve();}if(sbPulling)return sbPulling;
   sbPulling=SB.from("plan").select("json,saved_at").eq("id",SB_SRC).maybeSingle().then(function(r){
@@ -214,7 +214,7 @@ function sbAct(a,el){if(sbCatAct(a,el))return true;var s=ui.sheet,i=el?+el.getAt
       var k=cur.indexOf(rr);if(k>=0)cur.splice(k,1);else cur.push(rr);o.cast=cur;
       var y2=document.querySelector(".sbwrap");y2=y2?y2.scrollTop:0;render();var w3=document.querySelector(".sbwrap");if(w3)w3.scrollTop=y2;queueSave();return true;}
     case "sbcastreset":{sbEdCollect();var sc6=sbScene(s.sc);sc6.shots[i].cast=null;var y3=document.querySelector(".sbwrap");y3=y3?y3.scrollTop:0;render();var w4=document.querySelector(".sbwrap");if(w4)w4.scrollTop=y3;return true;}
-    case "sbview":{var x=rowById(el.getAttribute("data-id"));if(!x)return true;ui.sheet={kind:"sbview",id:x.r.id,scene:x.r.scene};render();return true;}
+    case "sbview":{var x=rowById(el.getAttribute("data-id"));if(!x)return true;if(canEdit)sbCats();ui.sheet={kind:"sbpk",id:x.r.id,all:false,ed:"",open:[]};render();return true;}
     case "sbvgo":{var id=el.getAttribute("data-id");if(id){ui.sheet.id=id;render();}return true;}
   }
   return false;}
@@ -268,7 +268,8 @@ function sbCatSheetHTML(s){
       '<div class="sbwrap"><div class="sbcsec"><div class="sbch2"><b>Role</b><span>'+roles.length+'</span><small>z plánu Mariky</small></div><div class="sbcitems">'+roles.map(function(r){return '<span class="sbci sbro">'+esc(r)+'</span>';}).join("")+'</div></div>'+
       sbCatKeys().map(function(k){return sec(k);}).join("")+'</div>';
     return '<div class="veil mveil" data-act="veil"><div class="sheet wide chrfull mfull sbfull" role="dialog" aria-modal="true">'+b+'</div></div>';}
-  if(s.kind==="sbpk"){var x=rowById(s.id),o=x&&sbShotByRow(x.r);if(!o)return "";var sc=o.sc,sh=o.sh,all=s.all,tgt=all?(sc.def=sc.def||{}):sh;
+  if(s.kind==="sbpk")return sbCardHTML(s);
+  if(s.kind==="sbpkOLD"){var x=rowById(s.id),o=x&&sbShotByRow(x.r);if(!o)return "";var sc=o.sc,sh=o.sh,all=s.all,tgt=all?(sc.def=sc.def||{}):sh;
     var roles=sbAllRoles(),eff=all?(sc.def.cast||sbSceneRoles(o.k)):(sh.cast||(sc.def&&sc.def.cast&&sc.def.cast.length?sc.def.cast:sbSceneRoles(o.k)));
     var chip=function(on,act,k,v,inh){return '<button class="sbch'+(on?' on':'')+(inh&&on?' inh':'')+'" data-act="'+act+'" data-k="'+esc(k)+'" data-v="'+esc(v)+'">'+esc(v)+'</button>';};
     var secs=sbCatKeys().map(function(k){var own=sbGetF(tgt,k),cur=all?sbSplit(own):sbEff(sc,sh,k),inh=!all&&own==null,L=sbCatItems(k).slice();cur.forEach(function(v){if(L.indexOf(v)<0)L.push(v);});
@@ -289,10 +290,13 @@ function sbCatAct(a,el){var s=ui.sheet,k=el.getAttribute("data-k"),v=el.getAttri
     case "sbcatnew":{var nm=(window.prompt("Název nové kategorie (např. Zvířata, Speciální efekty):")||"").trim();if(!nm)return true;sbData().custom.push({id:"c"+sbUid(),name:nm,items:[]});sbKeepScroll(function(){});queueSave();return true;}
     case "sbcatdel":{if(!window.confirm("Smazat kategorii „"+sbCatName(k)+"“ i s jejími záznamy u záběrů?"))return true;var D=sbData();D.custom=D.custom.filter(function(x){return x.id!==k;});sbEachObj(function(o){if(o.cx)delete o.cx[k];});sbKeepScroll(function(){});sbRefresh();return true;}
     case "sbcirm":{var o0=el.getAttribute("data-o");if(!window.confirm("Odebrat „"+o0+"“ z kategorie i ze všech záběrů?"))return true;sbKeepScroll(function(){sbCatRename(k,o0,"");});sbRefresh();return true;}
-    case "sbpk":{var x=rowById(el.getAttribute("data-id"));if(!x||!sbShotByRow(x.r))return true;sbCats();ui.sheet={kind:"sbpk",id:x.r.id,all:false};render();return true;}
-    case "sbpkall": sbPkNote();ui.sheet.all=v==="1";render();return true;
-    case "sbpkr":{var o=sbPkTarget();if(!o)return true;sbPkNote();var cur=(o.t.cast||(s.all?sbSceneRoles(o.k):((o.sc.def&&o.sc.def.cast&&o.sc.def.cast.length)?o.sc.def.cast:sbSceneRoles(o.k)))).slice(),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);o.t.cast=cur;sbKeepScroll(function(){});queueSave();return true;}
-    case "sbpkt":{var o2=sbPkTarget();if(!o2)return true;sbPkNote();var c2=s.all?sbSplit(sbGetF(o2.t,k)):sbEff(o2.sc,o2.sh,k),j=c2.indexOf(v);if(j>=0)c2.splice(j,1);else c2.push(v);sbSetF(o2.t,k,c2.join(", ")||(s.all?"":"-"));sbKeepScroll(function(){});queueSave();return true;}
+    case "sbpk":{var x=rowById(el.getAttribute("data-id"));if(!x||!x.r.sbShot)return true;if(canEdit)sbCats();ui.sheet={kind:"sbpk",id:x.r.id,all:false,ed:"",open:[]};render();return true;}
+    case "sbcgo":{var id2=el.getAttribute("data-id");if(!id2||id2==="undefined")return true;sbPkNote();ui.sheet.id=id2;ui.sheet.ed="";sbRefresh();return true;}
+    case "sbced": sbPkNote();ui.sheet.ed=ui.sheet.ed===k?"":k;sbKeepScroll(function(){});if(!ui.sheet.ed)sbRefresh();return true;
+    case "sbcopen": ui.sheet.open=(ui.sheet.open||[]).concat([k]);ui.sheet.ed=k;sbKeepScroll(function(){});return true;
+    case "sbpkall": sbPkNote();ui.sheet.all=v==="1";ui.sheet.ed="";render();return true;
+    case "sbpkr":{var o=sbPkTarget();if(!o)return true;sbPkNote();var cur=(o.t.cast||(s.all?sbSceneRoles(o.k):((o.sc.def&&o.sc.def.cast&&o.sc.def.cast.length)?o.sc.def.cast:sbSceneRoles(o.k)))).slice(),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);o.t.cast=cur;sbRefresh();return true;}
+    case "sbpkt":{var o2=sbPkTarget();if(!o2)return true;sbPkNote();var c2=s.all?sbSplit(sbGetF(o2.t,k)):sbEff(o2.sc,o2.sh,k),j=c2.indexOf(v);if(j>=0)c2.splice(j,1);else c2.push(v);sbSetF(o2.t,k,c2.join(", ")||(s.all?"":"-"));sbRefresh();return true;}
     case "sbpkdone": sbPkNote();ui.sheet=null;sbRefresh();return true;
   }
   return false;}
@@ -301,7 +305,44 @@ document.addEventListener("change",function(e){var t=e.target;if(!t||!t.classLis
   if(t.classList.contains("sbcin")){var k=t.getAttribute("data-k"),o=t.getAttribute("data-o"),n=t.value.trim();if(n===o)return;sbKeepScroll(function(){sbCatRename(k,o,n);});sbRefresh();}
   else if(t.classList.contains("sbcadd")){var k2=t.getAttribute("data-k"),L=sbCatItems(k2);sbSplit(t.value).forEach(function(v){if(L.indexOf(v)<0)L.push(v);});sbKeepScroll(function(){});queueSave();}
   else if(t.classList.contains("sbpkadd")){var k3=t.getAttribute("data-k"),o3=sbPkTarget();if(!o3)return;sbPkNote();var L3=sbCatItems(k3),cur=ui.sheet.all?sbSplit(sbGetF(o3.t,k3)):sbEff(o3.sc,o3.sh,k3);
-    sbSplit(t.value).forEach(function(v){if(L3.indexOf(v)<0)L3.push(v);if(cur.indexOf(v)<0)cur.push(v);});sbSetF(o3.t,k3,cur.join(", "));sbKeepScroll(function(){});queueSave();}});
+    sbSplit(t.value).forEach(function(v){if(L3.indexOf(v)<0)L3.push(v);if(cur.indexOf(v)<0)cur.push(v);});sbSetF(o3.t,k3,cur.join(", "));sbRefresh();}
+  else if(t.classList.contains("sbpknote")){sbPkNote();sbRefresh();}});
 /* pole verze plánu: celý text po podržení */
 (function(){var t=null;document.addEventListener("pointerdown",function(e){var p=e.target.closest&&e.target.closest(".planver");if(!p)return;t=setTimeout(function(){toast(p.getAttribute("data-full")||p.textContent);},450);});
   ["pointerup","pointercancel","pointerleave"].forEach(function(ev){document.addEventListener(ev,function(){clearTimeout(t);});});})();
+
+/* ---------- složka záběru (vzhled jako složka obrazu, navíc obrázek) ---------- */
+function sbCardHTML(s){var x=rowById(s.id);if(!x)return "";var r=x.r,o=canEdit?sbShotByRow(r):null,ed=!!o,d=day();
+  var SH=d.rows.filter(function(q){return q.sbShot;}),ix=SH.map(function(q){return q.id;}).indexOf(r.id);
+  var tod=String(r.tod||"").split("/"),ie=(tod[0]||"").trim(),dn=(tod[1]||"").trim(),dil=(String(r.scene||"").match(/^\d+/)||[""])[0];dil=dil.length>=3?dil.slice(0,dil.length-2):"";
+  var X=r.sbX||{},all=!!s.all,E=s.ed||"";
+  var cell=function(l,v,c){return '<div class="bkc '+(c||"")+'"><small>'+l+'</small><b>'+(v?esc(v):'–')+'</b></div>';};
+  var tgt=o?(all?(o.sc.def=o.sc.def||{}):o.sh):null;
+  var cur=function(k){if(!o)return sbSplit(k==="other"?"":X[k]);return all?sbSplit(sbGetF(tgt,k)):sbEff(o.sc,o.sh,k);};
+  var editor=function(k){var L=sbCatItems(k).slice(),c=cur(k);c.forEach(function(v){if(L.indexOf(v)<0)L.push(v);});
+    return '<div class="sbcedit">'+L.map(function(v){return '<button class="sbch'+(c.indexOf(v)>=0?' on':'')+'" data-act="sbpkt" data-k="'+esc(k)+'" data-v="'+esc(v)+'">'+esc(v)+'</button>';}).join("")+'<input class="sbpkadd" data-k="'+esc(k)+'" placeholder="+ nový…"></div>';};
+  var plus=function(k){return ed?'<button class="btn bkplus sm'+(E===k?' on':'')+'" data-act="sbced" data-k="'+esc(k)+'" aria-label="Upravit">'+(E===k?'✓':'+')+'</button>':'';};
+  var listCell=function(k,lbl){var L=k==="cast"?null:cur(k);return '<div class="bkc bklist"><small>'+lbl+plus(k)+'</small>'+(E===k?editor(k):(L.length?L.map(function(v){return '<div class="bkit">'+esc(v)+'</div>';}).join(""):'<b>–</b>'))+'</div>';};
+  /* herci */
+  var roles=String(r.roles||"").split(",").map(function(q){return q.trim();}).filter(Boolean);
+  var castCell='<div class="bkc"><small>Herci'+plus("cast")+'</small>'+(E==="cast"&&o?(function(){var AR=sbAllRoles(),ef=all?(tgt.cast||sbSceneRoles(o.k)):(o.sh.cast||(o.sc.def&&o.sc.def.cast&&o.sc.def.cast.length?o.sc.def.cast:sbSceneRoles(o.k)));
+      return '<div class="sbcedit">'+AR.map(function(v){return '<button class="sbch'+(ef.indexOf(v)>=0?' on':'')+'" data-act="sbpkr" data-v="'+esc(v)+'">'+esc(v)+'</button>';}).join("")+'</div>';})():
+    (roles.length?roles.map(function(q){var m=q.match(/^R?\s*(\d+[A-Za-z]?)\s*[-.]\s*(.*)$/);return '<div class="bkrole">'+(m?'<i>'+esc(m[1])+'</i>'+esc(m[2]):esc(q))+'</div>';}).join(""):'<b>–</b>'))+'</div>';
+  /* panely: Další + vlastní kategorie */
+  var ks=sbCatKeys().slice(3),op=s.open||[],shown=ks.filter(function(k){return cur(k).length||op.indexOf(k)>=0||E===k;}),tabs=ks.filter(function(k){return shown.indexOf(k)<0;});
+  var nt=o?(all?(tgt.note||""):(o.sh.note!=null?o.sh.note:"")):(X.note||"");
+  var b='<div class="bkcard sbcard"><div class="bkhd"><span class="bkno">'+esc(r.scene)+'<small>/'+esc(r.sbNo)+'</small></span>'+(r.sbType?'<span class="bkrez">'+esc(r.sbType)+'</span>':'')+'<b class="bkie">'+esc(ie)+(dn?' · '+esc(dn):'')+'</b><span class="bkmeta">'+(dil?'díl '+esc(dil)+' · ':'')+(r.from?esc(r.from)+(r.to?'–'+esc(r.to):''):'')+'</span><span class="bksp"></span>'+
+    (ed?'<span class="seg"><button class="btn sm'+(all?'':' on')+'" data-act="sbpkall" data-v="0">Tento záběr</button><button class="btn sm'+(all?' on':'')+'" data-act="sbpkall" data-v="1">Celý obraz</button></span>':'')+
+    '<button class="btn bknav" data-act="sbcgo" data-id="'+(SH[ix-1]||{}).id+'"'+(ix>0?'':' disabled')+' aria-label="Předchozí záběr">‹</button><button class="btn bknav" data-act="sbcgo" data-id="'+(SH[ix+1]||{}).id+'"'+(ix>=0&&ix<SH.length-1?'':' disabled')+' aria-label="Další záběr">›</button>'+
+    (ed?'<button class="btn" data-act="sbed" data-sc="'+esc(sbNorm(r.scene))+'" title="Všechny záběry obrazu">Záběry</button>':'')+'<button class="btn" data-act="sbpkdone" aria-label="Zavřít">✕</button></div>'+
+    '<div class="sbctop">'+(r.sbImg?'<img class="sbcimg" src="'+esc(r.sbImg)+'" alt="">':'<div class="sbcimg noimg">bez obrázku</div>')+
+    '<div class="bkgrid sbcg">'+cell("Motiv",r.motif,"w3")+cell("Lokace",rowLoc(r),"w3")+cell("Záběr",r.scene+"/"+r.sbNo,"")+cell("Typ záběru",r.sbType,"hl")+cell("Int / Ext",ie,"")+cell("Denní doba",dn,"")+cell("Čas",r.from?(r.from+(r.to?"–"+r.to:"")):"","")+cell("Délka",spanMin(r.from,r.to)!=null?fmtDur(spanMin(r.from,r.to)):"","")+
+      '<div class="bkc w6 bkdej"><small>Popis děje</small><p>'+esc(r.desc||"–")+'</p></div></div></div>'+
+    '<div class="bkgrid b2">'+castCell+listCell("stunts","Kaskadéři / dubléři")+listCell("cars","Auta")+listCell("tech","Technika")+'</div>'+
+    '<div class="bkpanels">'+shown.map(function(k){var L=cur(k);return '<div class="bkpanel"><div class="bkph"><i style="background:#8C969E"></i>'+esc(sbCatName(k))+' <span>'+L.length+'</span><span class="bksp"></span>'+plus(k)+'</div><div class="bkitems">'+(E===k?editor(k):(L.length?L.map(function(v){return '<div class="bkit">'+esc(v)+'</div>';}).join(""):'<div class="bkit mut">'+(ed?'Klepni na + a přidej':'Nic')+'</div>'))+'</div></div>';}).join("")+
+      '<div class="bkpanel"><div class="bkph"><i style="background:#BBBBBB"></i>Poznámka<span class="bksp"></span></div><div class="bkitems">'+(ed?'<textarea class="sbpknote" rows="2" placeholder="'+esc(!all&&o.sc.def&&o.sc.def.note||"Poznámka k záběru")+'">'+esc(nt)+'</textarea>':'<div class="bkit">'+esc(nt||"–")+'</div>')+'</div></div></div>'+
+    (ed?'<div class="bktabs">'+tabs.map(function(k){return '<button class="bktab" style="--bc:#8C969E" data-act="sbcopen" data-k="'+esc(k)+'">'+esc(sbCatName(k))+'</button>';}).join("")+'<button class="bktab add" data-act="sbcatnew">+ Další</button></div>':'')+'</div>';
+  setTimeout(sbCardPos,0);
+  return '<div class="sbcveil"><div class="sheet wide bksheet sbcsheet" role="dialog" aria-modal="true">'+b+'</div></div>';}
+function sbCardPos(){var sh=document.querySelector(".sbcsheet");if(!sh)return;var a=document.querySelector('[data-act="planmenu"]'),t=a?a.getBoundingClientRect().bottom+8:90;sh.style.top=Math.max(8,Math.round(t))+"px";}
+window.addEventListener("resize",sbCardPos);window.addEventListener("scroll",sbCardPos,{passive:true});

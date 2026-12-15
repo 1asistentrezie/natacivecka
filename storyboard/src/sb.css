@@ -77,3 +77,18 @@
 .sbpkhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.sbpkhead img{width:220px;border-radius:6px}.sbpkhead p{margin:0;font-size:15px}
 .sbpknote{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:6px 8px;border-radius:6px;border:1px solid var(--line,#bbb);background:var(--surface,#fff);color:inherit}
 .sbfull .seg{display:flex;gap:4px}.sbfull .seg .btn.on{background:var(--accent,#F7D154);color:#111;border-color:var(--accent,#F7D154)}
+/* složka záběru */
+.sbcveil{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.35)}
+.sbcveil .sheet.sbcsheet{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));top:90px;width:auto;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;transform:none;animation:none}
+.sbcsheet .bkcard{zoom:.85;flex:1 1 auto;min-height:0;max-height:none!important;overflow:auto;-webkit-overflow-scrolling:touch}
+.sbcsheet .bkhd{position:sticky;top:0;z-index:2;flex-wrap:wrap;gap:8px}
+.sbcsheet .bkno small{font-size:.7em;margin-left:1px}
+.sbcsheet .seg{display:flex;gap:4px}.sbcsheet .seg .btn{min-height:0}.sbcsheet .seg .btn.on{background:#F7D154;color:#111;border-color:#F7D154}
+.sbctop{display:flex;align-items:stretch;border-bottom:1px solid #ddd}
+.sbcimg{width:42%;max-width:560px;object-fit:contain;background:#000;align-self:stretch;flex:none}.sbcimg.noimg{display:flex;align-items:center;justify-content:center;color:#999;min-height:200px;width:30%}
+.sbctop .sbcg{flex:1;min-width:0;border:0}
+.sbcedit{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.sbcedit .sbch{opacity:.7;color:#1B1F22;border-color:#bbb}.sbcedit .sbch.on{opacity:1;color:#fff}
+.sbcedit .sbpkadd{color:#1B1F22;border-color:#aaa}
+.sbcard .bkplus.on{background:#2E7D4F;color:#fff;border-color:#2E7D4F}
+.sbcard .sbpknote{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:6px 8px;border-radius:6px;border:1px solid #ccc;background:#fff;color:#1B1F22}
+@media (max-width:759px){.sbctop{flex-direction:column}.sbcimg{width:100%;max-width:none}}
