@@ -127,3 +127,14 @@
 @media (min-width:1024px){.row.shot:not(.sbr){grid-template-columns:0 minmax(98px,max-content) 90px 80px minmax(0,1fr) 82px 44px 140px!important}}
 @media (min-width:760px) and (max-width:1023px){.row.shot:not(.sbr){grid-template-columns:0 92px 84px 78px minmax(0,1fr) 78px 104px!important}}
 .row.shot:not(.sbr) .mr{column-gap:10px!important}
+.sharebtn.sbprintbtn{width:auto;min-width:54px;min-height:54px;border:2px solid #6AA9FF;color:#9CC6FF;background:#0F1A2B;border-radius:10px}
+.sharebtn.sbprintbtn svg{width:26px;height:26px}
+#sbPrDay{font-size:15px;padding:6px 8px;border-radius:6px}
+.sbprchk{display:flex;align-items:center;gap:5px;font-weight:600}
+.sbprtools{display:flex;gap:6px;margin-bottom:8px}
+.sbprlist{display:flex;flex-direction:column;border:1px solid var(--line,#ccc);border-radius:8px;overflow:hidden}
+.sbpr{display:flex;align-items:center;gap:10px;padding:4px 8px;border-bottom:1px solid var(--line,#ddd);font-size:14px}
+.sbpr[data-act]{cursor:pointer;opacity:.55}.sbpr.on{opacity:1}.sbpr[data-act].on{background:rgba(46,125,79,.12)}
+.sbpr .ck{width:24px;height:24px;border:2px solid #2E7D4F;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#2E7D4F;font-weight:900;flex:none}
+.sbpr .t{width:100px;flex:none;font-weight:700}.sbpr .n{width:80px;flex:none}.sbpr img{width:96px;height:54px;object-fit:cover;border-radius:4px;flex:none}.noimg.sm{width:96px;height:54px}
+.sbpr .dsc{flex:1;min-width:0}.sbpr.note{background:#FBD9A8;color:#5a3a0a;opacity:1}
