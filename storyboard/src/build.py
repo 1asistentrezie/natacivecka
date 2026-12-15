@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Sestaví aplikaci „Marika Storyboard“ (storyboard/index.html) z aktuální Mariky (index.html).
+Spuštění z kořene repozitáře:  python3 storyboard/src/build.py
+Každá úprava Mariky se tak dá do storyboardové kopie přenést znovu sestavením."""
+import os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SRC = os.path.join(ROOT, "index.html")
+OUT = os.path.join(ROOT, "storyboard", "index.html")
+HERE = os.path.dirname(os.path.abspath(__file__))
+s = open(SRC, encoding="utf-8").read()
+core = open(os.path.join(HERE, "sb-core.js"), encoding="utf-8").read()
+css = open(os.path.join(HERE, "sb.css"), encoding="utf-8").read()
+
+def R(a, b, n=1):
+    global s
+    c = s.count(a)
+    if c != n:
+        sys.exit("build: nenalezeno (%d×): %s" % (c, a[:90]))
+    s = s.replace(a, b)
+
+# hlavička, ikony
+R("<title>Natáčení MARIKA</title>", "<title>Marika Storyboard</title>")
+s = s.replace('href="marika-klapka-180.png"', 'href="sb-klapka-180.png"')
+# knihovny a data jsou o složku výš
+R('var LB=new URL("lib/",location.href).href;', 'var LB=new URL("../lib/",location.href).href;')
+# jádro storyboardu do hlavního skriptu (před konec IIFE)
+i = s.rindex("if(standalone)goStandalone(); else if(WEB)webConnect(); else connect(0);")
+s = s[:i] + core + "\n" + s[i:]
+# řádek záběru: obrázek, číslo záběru, doplňky
+R("""<small>OBRAZ</small>'+esc(r.scene||"–")+'</span>'""",
+  """<small>'+(r.sbNo?'ZÁBĚR':'OBRAZ')+'</small>'+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>':'')+'</span>'""")
+R("""'<span class="mr"><span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+""",
+  """'<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+sbXHTML(r)+""")
+# menu Plán: plán se bere z Mariky
+R("""<button data-act="editday" role="menuitem">Upravit den</button><button data-act="newday" role="menuitem">+ Nový den</button><button data-act="planupdopen" role="menuitem">Aktualizovat podle nové verze<small>vložit aktuální plán (PDF)</small></button>""",
+  """<button data-act="sblistopen" role="menuitem">Storyboardy<small>nahrát PDF, upravit záběry</small></button><button data-act="sbpull" role="menuitem">Načíst změny z Mariky<small>plán se bere z aplikace Marika</small></button>""")
+# okna a akce
+R("""  if(s.kind==="small"){""", """  var sbh=sbSheetHTML(s);if(sbh!==null)return sbh;
+  if(s.kind==="small"){""")
+R("""function act(a,id,el){
+  var d=day(), x=id?rowById(id):null;""", """function act(a,id,el){
+  if(el&&sbAct(a,el))return;
+  var d=day(), x=id?rowById(id):null;""")
+R('"login","dologin"].indexOf(a)<0)return;', '"login","dologin","sbview","sbvgo"].indexOf(a)<0)return;')
+R("cacheLoad(); render(); webSubscribe();\n}", "cacheLoad(); render(); webSubscribe(); sbStart();\n}")
+# styly
+i = s.index("</style>")
+s = s[:i] + css + "\n" + s[i:]
+open(OUT, "w", encoding="utf-8").write(s)
+print("storyboard/index.html sestaven (%d kB)" % (len(s) // 1024))

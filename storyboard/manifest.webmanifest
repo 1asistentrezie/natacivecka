@@ -1,0 +1,29 @@
+{
+  "name": "Marika Storyboard",
+  "short_name": "Marika SB",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D1012",
+  "theme_color": "#161B1E",
+  "lang": "cs",
+  "icons": [
+    {
+      "src": "sb-klapka-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "sb-klapka-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "sb-klapka-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
