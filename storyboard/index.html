@@ -92,6 +92,32 @@
 .sbcard .bkplus.on{background:#2E7D4F;color:#fff;border-color:#2E7D4F}
 .sbcard .sbpknote{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:6px 8px;border-radius:6px;border:1px solid #ccc;background:#fff;color:#1B1F22}
 @media (max-width:759px){.sbctop{flex-direction:column}.sbcimg{width:100%;max-width:none}}
+/* kompaktní plán: bez teček, bez mezer, stav na výšku */
+.rows{gap:0!important}
+.rows>.row{border-radius:0!important;margin:0!important}.rows>.row+.row{border-top-width:0}
+.row .handle{visibility:hidden;width:0!important;min-width:0!important;padding:0!important;margin:0!important;overflow:hidden}
+@media (min-width:1024px){.row.shot:not(.sbr){grid-template-columns:0 minmax(112px,max-content) 88px 78px minmax(0,1fr) 82px 44px 156px}}
+.row.shot.sbr{padding:0!important;min-height:0;column-gap:0!important;row-gap:0!important;align-items:stretch}
+.row.shot.sbr .time{padding:6px 6px 6px 8px;align-self:center}
+.row.shot.sbr .no{border-radius:0;margin:0}
+.row.shot.sbr .mr{column-gap:8px!important;padding:4px 0}
+.row.shot.sbr .sbimg img{border-radius:0;border:0;display:block}
+.row.shot.sbr .mr.hassb{padding-top:0;padding-bottom:0}
+.row.shot.sbr .mr.hassb .sbimg{align-self:stretch}.row.shot.sbr .mr.hassb .sbimg img{height:100%;min-height:85px}
+.row.shot.sbr .dej-out,.row.shot.sbr .roles,.sbx2{padding-top:4px;padding-bottom:4px}
+.row.shot.sbr .sbx2{grid-template-columns:1.25fr 1.25fr 1.25fr .7fr;gap:6px}
+.row.shot.sbr .mv{flex-direction:column!important;justify-content:center;gap:4px;padding:0 4px;align-self:center}
+.row.shot.sbr .state{align-self:stretch;margin:0;padding:0;position:relative;min-height:60px}
+.row.shot.sbr .state .stav,.row.shot.sbr .state .wait{position:absolute;inset:0;writing-mode:vertical-rl;transform:rotate(180deg);height:auto;width:auto;min-height:0;box-sizing:border-box;border-radius:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;padding:6px 2px;font-size:12px;white-space:nowrap}
+@media (min-width:1024px){.row.shot.sbr{grid-template-columns:0 102px 62px minmax(0,1fr) 48px 38px}
+  .row.shot.sbr .mr.hassb{grid-template-columns:150px minmax(0,1fr) 108px minmax(0,2.6fr)}}
+@media (min-width:760px) and (max-width:1023px){.row.shot.sbr{grid-template-columns:0 86px 56px minmax(0,1fr) 34px!important;grid-template-areas:"h time no mr state" "h mv no mr state"!important}
+  .row.shot.sbr .mv{flex-direction:row!important;padding:0 0 4px 8px}}
+.row.shot.sbr .state .stav,.row.shot.sbr .state .wait{overflow:hidden}
+.row.shot.sbr .state .stav.locked .t{display:none}
+.row.shot.sbr .time>span:first-child{font-size:15px!important}
+@media (min-width:760px) and (max-width:1023px){.row.shot.sbr .sbx2{grid-template-columns:1fr 1fr}.row.shot.sbr .time>span:first-child{font-size:13px!important}.row.shot.sbr{grid-template-columns:0 84px 56px minmax(0,1fr) 34px!important}}
+@media (min-width:760px) and (max-width:1023px){.row.shot.sbr{grid-template-columns:0 92px 56px minmax(0,1fr) 34px!important}.row.shot.sbr .time{padding:4px 2px 4px 6px}}
 
 </style>
 <title>Marika Storyboard</title>

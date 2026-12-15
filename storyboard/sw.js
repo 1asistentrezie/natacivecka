@@ -1,5 +1,5 @@
 /* Natáčecí den – offline cache. App files: network first (updates arrive at once), libraries: cache first. Supabase data is never cached here, except script/breakdown PDFs (cache nd-docs) for offline use. */
-const CACHE = "sbk-v10";
+const CACHE = "sbk-v12";
 const SHELL = ["./", "index.html", "config.js", "../slozky-marika.json", "manifest.webmanifest", "sb-klapka-192.png", "sb-klapka-512.png", "sb-klapka-180.png", "../lib/pdf.min.mjs", "../lib/pdf.worker.min.mjs"];
 const DOCS = "marikasb-docs";
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
