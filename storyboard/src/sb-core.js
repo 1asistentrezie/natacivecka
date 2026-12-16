@@ -42,15 +42,21 @@ function sbBuildDays(Mdays,oldDays){var oldById={};(oldDays||[]).forEach(functio
       Object.keys(p).forEach(function(k){if(SB_SRCF.indexOf(k)<0)g[k]=p[k];});
       if(p._g&&((p.from||"")!==p._g.from||(p.to||"")!==p._g.to)){g.from=p.from;g.to=p.to;}});
     var rows,gm={};gen.forEach(function(g){gm[g.id]=g;});
-    if(od&&od._sig===sig){rows=od.rows.map(function(r){return r._g?gm[r.id]:r;}).filter(Boolean);}
-    else{rows=gen.slice();if(od)od.rows.forEach(function(r,i){if(r._g)return;var at=0;
-        for(var j=i-1;j>=0;j--){var k=rows.map(function(x){return x.id;}).indexOf(od.rows[j].id);if(k>=0){at=k+1;break;}}rows.splice(at,0,r);});}
+    /* pořadí: vždy zachovat to, jak si řádky přeskládal uživatel; nové řádky vložit za jejich předchůdce */
+    var RD=S.sb&&S.sb._reset;
+    if(od&&!(RD&&RD[md.id])){rows=[];od.rows.forEach(function(r){if(r._g){if(gm[r.id])rows.push(gm[r.id]);}else rows.push(r);});
+      var have={};rows.forEach(function(r){have[r.id]=1;});
+      gen.forEach(function(g,i){if(have[g.id])return;var at=0;for(var j=i-1;j>=0;j--){var k=rows.indexOf(gm[gen[j].id]);if(k>=0){at=k+1;break;}}rows.splice(at,0,g);have[g.id]=1;});
+      var RO=S.sb&&S.sb._reord;if(RO)Object.keys(RO).forEach(function(sk){var sc=sbScene(sk);if(!sc)return;var ord={};sc.shots.forEach(function(q,qi){ord[q.id]=qi;});
+        var slots=[],its=[];rows.forEach(function(r,ri){if(r.sbShot&&!/^mv~/.test(r.id)&&sbKeyFor(r.scene)===sk&&ord[r.sbShot]!=null){slots.push(ri);its.push(r);}});
+        its.sort(function(a2,b2){return ord[a2.sbShot]-ord[b2.sbShot];});slots.forEach(function(si,ii){rows[si]=its[ii];});});}
+    else{rows=gen.slice();}
     nd.rows=rows;nd._sig=sig;
     if(od)["baseAt","disp","actAsk"].forEach(function(k){if(od[k]!==undefined&&nd[k]===undefined)nd[k]=od[k];});
     return nd;});}
 function sbApply(M,at){if(!M||!M.days)return;SB_M=M;try{LS.setItem("nd.sbsrc",JSON.stringify({at:at,m:M}));}catch(_){}
   var o=JSON.parse(JSON.stringify(M));delete o.savedAt;
-  o.days=sbBuildDays(M.days,S.days);o.sb=sbData();o.sbSrcAt=at;
+  o.days=sbBuildDays(M.days,S.days);o.sb=sbData();delete o.sb._reord;delete o.sb._reset;o.sbSrcAt=at;
   ["mynotesKeep"].forEach(function(k){if(S[k]!==undefined)o[k]=S[k];});
   var before=JSON.stringify({d:S.days,p:S.project,c:S.cast,b:S.brk});
   o.savedAt=S.savedAt;S=o;migrate(S);
@@ -161,7 +167,7 @@ function sbSuggest(k,f){var c=(brkData(k)||{}).c||{},o=(sbCats()[f]||[]).slice()
 /* ---------- okna ---------- */
 function sbSheetHTML(s){if(s.kind==="sbimged")return sbImgEdHTML(s);if(s.kind==="sbprint")return sbPrintSheetHTML(s);var ch=sbCatSheetHTML(s);if(ch!==null)return ch;
   if(s.kind==="sblist"){var D=sbData(),ks=Object.keys(D.scenes).sort(function(a,b){return (parseInt(a,10)||0)-(parseInt(b,10)||0)||(a<b?-1:1);});
-    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 16. 12. 06:10</span><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
+    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 16. 12. 07:00</span><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
       '<div class="sbwrap">'+(ks.length?ks.map(function(k){var sc=D.scenes[k],pl=[];S.days.forEach(function(d){if(d.rows.some(function(r){return r.type==="shot"&&sbKeyFor(r.scene)===k;}))pl.push(d.label||fmtDate(d.date));});
         return '<div class="sbli"><div class="sblh"><b>Obraz '+esc(k)+'</b><span>'+sc.shots.length+' záběrů'+(pl.length?' · točí se: '+esc(pl.join(", ")):' · zatím není v plánu')+'</span><button class="btn" data-act="sbed" data-sc="'+esc(k)+'">Upravit záběry</button><button class="btn danger" data-act="sbscdel" data-sc="'+esc(k)+'">Smazat</button></div>'+
           '<div class="sbstrip">'+sc.shots.map(function(x){return '<figure data-act="sbed" data-sc="'+esc(k)+'">'+(x.img?'<img src="'+esc(x.img)+'" loading="lazy" alt="">':'<span class="noimg">bez obrázku</span>')+'<figcaption>'+esc(k+"/"+x.no)+' '+esc(x.type||"")+'</figcaption></figure>';}).join("")+'</div></div>';}).join(""):
@@ -206,6 +212,8 @@ function sbEdCollect(){var s=ui.sheet;if(!s||s.kind!=="sbed")return;var sc=sbSce
     o[f]=i<0?v.trim():(v.trim()===""?null:v.trim());});}
 function sbAct(a,el){if(sbIeAct(a,el))return true;if(sbPrintAct(a,el))return true;if(sbCatAct(a,el))return true;var s=ui.sheet,i=el?+el.getAttribute("data-i"):-1;
   switch(a){
+    case "mvup": case "mvdown":{var mid=el.getAttribute("data-id");if(!ui.sbClassic||!mid)return false;return sbGroupMove(a,mid);}
+    case "sbdayreset":{ui.planMenu=false;if(!window.confirm("Seřadit řádky tohoto dne znovu podle plánu Mariky? Tvoje ruční přeskládání tohoto dne se zruší."))return true;var D8=sbData();D8._reset={};D8._reset[day().id]=1;sbRefresh();toast("Den seřazen podle Mariky");return true;}
     case "sbmode": ui.sbClassic=!ui.sbClassic;try{LS.setItem("nd.sbclassic",ui.sbClassic?"1":"0");}catch(_){}render();toast(ui.sbClassic?"Klasické zobrazení – obrazy":"Storyboard – záběry");return true;
     case "sblistopen": ui.planMenu=false;ui.sheet={kind:"sblist"};render();return true;
     case "sbpull": ui.planMenu=false;toast("Načítám plán z Mariky…");sbPull(true).then(function(){toast(sbErr?"Plán z Mariky se nepodařilo načíst: "+sbErr:"Plán z Mariky načten ("+S.days.length+" dní)");});return true;
@@ -219,7 +227,7 @@ function sbAct(a,el){if(sbIeAct(a,el))return true;if(sbPrintAct(a,el))return tru
     case "sbedclose": sbEdCollect();ui.sheet={kind:"sblist"};sbRefresh();return true;
     case "sbedback": ui.sheet={kind:"sbed",sc:s.sc};render();return true;
     case "sbbig": sbEdCollect();ui.sheet={kind:"sbbig",sc:s.sc,i:i};render();return true;
-    case "sbup": case "sbdown":{sbEdCollect();var sc=sbScene(s.sc),j=a==="sbup"?i-1:i+1;if(!sc||j<0||j>=sc.shots.length)return true;var t=sc.shots[i];sc.shots[i]=sc.shots[j];sc.shots[j]=t;
+    case "sbup": case "sbdown":{sbEdCollect();var sc=sbScene(s.sc),j=a==="sbup"?i-1:i+1;if(!sc||j<0||j>=sc.shots.length)return true;var t=sc.shots[i];sc.shots[i]=sc.shots[j];sc.shots[j]=t;var D9=sbData();D9._reord=D9._reord||{};D9._reord[sbNorm(s.sc)]=1;
       var y=document.querySelector(".sbwrap");y=y?y.scrollTop:0;render();var w=document.querySelector(".sbwrap");if(w)w.scrollTop=y;queueSave();return true;}
     case "sbdel":{sbEdCollect();var sc3=sbScene(s.sc);if(!sc3)return true;if(!window.confirm("Smazat záběr "+s.sc+"/"+sc3.shots[i].no+"?"))return true;sc3.shots.splice(i,1);
       if(!sc3.shots.length){delete sbData().scenes[sbNorm(s.sc)];ui.sheet={kind:"sblist"};sbRefresh();return true;}render();queueSave();return true;}
@@ -567,3 +575,13 @@ function sbKeepOrder(oldShots,newShots){var byId={};newShots.forEach(function(s)
   var out=oldShots.map(function(o){return byId[o.id];}).filter(Boolean),inOut={};out.forEach(function(s){inOut[s.id]=1;});
   newShots.forEach(function(s,i){if(inOut[s.id])return;var at=0;for(var j=i-1;j>=0;j--){var p=out.indexOf(newShots[j]);if(p>=0){at=p+1;break;}}out.splice(at,0,s);inOut[s.id]=1;});
   return out;}
+
+/* klasické zobrazení: šipky posouvají celý obraz (všechny jeho záběry) */
+function sbGroupMove(a,id){var d=day(),R=d.rows,i=R.map(function(r){return r.id;}).indexOf(id);if(i<0)return false;var base=R[i].sbShot?id.split("~")[0]:null;
+  var gs=i,ge=i;if(base){while(gs>0&&R[gs-1].sbShot&&R[gs-1].id.split("~")[0]===base)gs--;while(ge<R.length-1&&R[ge+1].sbShot&&R[ge+1].id.split("~")[0]===base)ge++;}
+  var grp=R.slice(gs,ge+1);
+  if(a==="mvup"){if(gs===0)return true;var p=gs-1,pb=R[p].sbShot?R[p].id.split("~")[0]:null,ps=p;if(pb)while(ps>0&&R[ps-1].sbShot&&R[ps-1].id.split("~")[0]===pb)ps--;
+    R.splice(gs,grp.length);Array.prototype.splice.apply(R,[ps,0].concat(grp));retimeFrom(d,ps);}
+  else{if(ge>=R.length-1)return true;var n=ge+1,nb=R[n].sbShot?R[n].id.split("~")[0]:null,ne=n;if(nb)while(ne<R.length-1&&R[ne+1].sbShot&&R[ne+1].id.split("~")[0]===nb)ne++;
+    var cnt=ne-ge;R.splice(gs,grp.length);var at=gs+cnt;Array.prototype.splice.apply(R,[at,0].concat(grp));retimeFrom(d,gs);}
+  changed();return true;}

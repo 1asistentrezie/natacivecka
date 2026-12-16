@@ -40,7 +40,7 @@ R("return roleChip(x,rd,r);", "return r.sbNo?sbTint(roleChip(x,rd,r),sbColor(\"c
 R("""'"'+tapAttr+'><small>""", """'"'+(r.sbNo?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'><small>""")
 # menu Plán: plán se bere z Mariky
 R("""<button data-act="editday" role="menuitem">Upravit den</button><button data-act="newday" role="menuitem">+ Nový den</button><button data-act="planupdopen" role="menuitem">Aktualizovat podle nové verze<small>vložit aktuální plán (PDF)</small></button>""",
-  """<button data-act="sblistopen" role="menuitem">Storyboardy<small>nahrát PDF, upravit záběry</small></button><button data-act="sbpull" role="menuitem">Načíst změny z Mariky<small>plán se bere z aplikace Marika</small></button>""")
+  """<button data-act="sblistopen" role="menuitem">Storyboardy<small>nahrát PDF, upravit záběry</small></button><button data-act="sbpull" role="menuitem">Načíst změny z Mariky<small>plán se bere z aplikace Marika</small></button><button data-act="sbdayreset" role="menuitem">Seřadit den podle Mariky<small>zruší ruční přeskládání dne</small></button>""")
 # okna a akce
 R("""  if(s.kind==="small"){""", """  var sbh=sbSheetHTML(s);if(sbh!==null)return sbh;
   if(s.kind==="small"){""")
