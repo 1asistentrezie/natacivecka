@@ -186,3 +186,11 @@
 .row.shot.sbr.sbt-podv .time{background:#E3D4F8}
 .row.shot.sbr.sbt-intnoc .time{background:#CBF0C6}
 .row.shot.sbr.sbt-extnoc .time{background:#C9E2FB}
+
+.sbcard .sbfecan{cursor:pointer}.sbcard .sbfecan:active{filter:brightness(.96)}
+.sbfehint{font:600 11px/1 var(--f-body,inherit);letter-spacing:0;text-transform:none;color:#2E6BD6;margin-left:8px}
+.sbcard .sbfe .bkc input,.sbcard .sbfe .bkc select,.sbcard .sbfe .bkc textarea{font:700 18px/1.3 var(--f-display,inherit);width:100%;box-sizing:border-box;padding:7px 9px;border:2px solid #F4C631;border-radius:7px;background:#fff;color:#111;grid-column:auto}
+.sbcard .sbfe .bkc textarea{font:400 17px/1.45 var(--f-body,inherit);resize:vertical}
+.sbcard .sbfe .bkc input:disabled,.sbcard .sbfe .bkc textarea:disabled{opacity:.45;border-color:#ccc}
+.sbfeno{display:flex;align-items:center;gap:4px}.sbfeno input{min-width:0}
+.sbcard .sbfebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FBF7EA}
