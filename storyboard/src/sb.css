@@ -176,3 +176,6 @@
 .sbcard .sbcimg{object-fit:contain;max-height:60vh}
 
 .sbpr.note.u2p{background:#F06A00;color:#fff;font-size:16px}.sbu2seg .u2b.on{background:#F06A00;border-color:#F06A00;color:#fff}
+
+.row.shot.sbr .no .tod.sbtod{font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:999px;margin:0 0 3px;line-height:1.2;color:#1d1d1f;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-width:1px;border-style:solid}
+.sbpr .n .tod.sbtod{display:block;font-size:10px;padding:1px 6px;border-radius:999px;margin-bottom:2px;text-align:center}
