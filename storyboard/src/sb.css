@@ -174,3 +174,5 @@
 /* obrázky vždy na šířku 16:9 */
 .sbimg img,.row.shot.sbr .sbimg img{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9;object-fit:cover;background:#000}
 .sbcard .sbcimg{object-fit:contain;max-height:60vh}
+
+.sbpr.note.u2p{background:#F06A00;color:#fff;font-size:16px}.sbu2seg .u2b.on{background:#F06A00;border-color:#F06A00;color:#fff}

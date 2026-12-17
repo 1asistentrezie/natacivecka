@@ -54,7 +54,7 @@ R("cacheLoad(); render(); webSubscribe();\n}", "cacheLoad(); render(); webSubscr
 R("""''))+'</div>'+\n    '<div class="slot s-clock">""", """''))+sbPrintBtn()+sbModeBtn()+'</div>'+\n    '<div class="slot s-clock">""")
 R("function render(){zoomApply();", "function render(){var __c=null;if(ui.sbClassic&&!CHR_D){__c=sbCollapse(day());if(__c)CHR_D=__c;}try{return renderCore();}finally{if(__c)CHR_D=null;}}\nfunction renderCore(){zoomApply();")
 R("function rowHTML(r){", "function rowHTML(r){if(r.sbVirt&&canEdit){canEdit=false;try{return rowHTML(r);}finally{canEdit=true;}}")
-R('"sbview","sbvgo"].indexOf(a)<0)return;', '"sbview","sbvgo","sbmode","sbpk","sbcgo","sbpkdone","sbprint","sbprmode","sbprsel","sbprall","sbprgo"].indexOf(a)<0)return;')
+R('"sbview","sbvgo"].indexOf(a)<0)return;', '"sbview","sbvgo","sbmode","sbpk","sbcgo","sbpkdone","sbprint","sbprmode","sbprunit","sbprsel","sbprall","sbprgo"].indexOf(a)<0)return;')
 # styly
 i = s.index("</style>")
 s = s[:i] + css + "\n" + s[i:]

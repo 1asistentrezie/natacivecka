@@ -1,4 +1,13 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.row.u2bar{display:flex!important;align-items:center;gap:10px;background:#F06A00!important;color:#fff;border-color:#C85400!important;padding:8px 10px!important;min-height:0}
+.row.u2bar .u2box{flex:1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.row.u2bar .u2t{font-size:22px;letter-spacing:.08em;font-weight:900}
+.row.u2bar .u2lab{display:flex;align-items:center;gap:6px;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+.row.u2bar .u2from{font:inherit;font-size:20px;font-weight:800;padding:4px 8px;border-radius:8px;border:2px solid #fff;background:#fff;color:#C85400;width:auto}
+.row.u2bar .u2time{font-size:22px}.row.u2bar .u2sum{font-weight:700;opacity:.95}.row.u2bar .u2note{font-style:italic}
+.row.u2bar .u2del{margin-left:auto;background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.6)}
+.row.u2bar .handle{color:#fff}.row.u2bar .mv button{background:rgba(255,255,255,.9)}
+.u2mi{color:#C85400!important;font-weight:800}
+</style>
 <title>Natáčení MARIKA</title>
 <meta name="theme-color" content="#161B1E">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -997,7 +1006,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="8. 12. 21:00";
+var APP_BUILD="17. 12. 19:30";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
@@ -1218,6 +1227,15 @@ function tickCd(){
 function isMartini(r){return r&&r.type==="note"&&r.kind===MARTINI_KIND;}
 function isKonec(r){return r&&r.type==="note"&&r.kind===KONEC_KIND;}
 /* rows that keep their own time (or have none) and are skipped when times follow the order */
+/* 2. štáb: oranžový pruh v plánu dne; řádky pod ním mají vlastní časy od jeho začátku */
+function isU2(r){return !!(r&&r.unit2);}
+function u2Idx(d){for(var i=0;i<(d&&d.rows||[]).length;i++)if(d.rows[i].unit2)return i;return -1;}
+function u2Rows(d,which){var k=u2Idx(d);if(k<0)return which==="u2"?[]:d.rows.slice();return which==="u2"?d.rows.slice(k):d.rows.slice(0,k);}
+function u2HTML(r){var d=day(),k=d.rows.indexOf(r),L=d.rows.slice(k+1),end=null,n=0;L.forEach(function(x){if(x.type==="shot")n++;var e=x.to||x.from;if(e&&!x.noTime)end=e;});
+  return '<li class="row note u2bar" data-id="'+r.id+'">'+(canEdit?'<button class="handle" data-handle="'+r.id+'" aria-label="Přesunout">'+GRIP+'</button>':'<span class="handle" aria-hidden="true"></span>')+
+    '<span class="u2box"><b class="u2t">2. ŠTÁB</b>'+(canEdit?'<label class="u2lab">začátek <input type="time" class="u2from" data-id="'+r.id+'" value="'+esc(r.from||"")+'"></label>':'<b class="u2time">'+esc(r.from||"–")+'</b>')+
+    '<span class="u2sum">'+(r.from&&end?esc(r.from)+'–'+esc(end)+' · ':'')+n+' '+(n===1?'obraz':n>1&&n<5?'obrazy':'obrazů')+'</span>'+(r.text?'<span class="u2note">'+esc(r.text)+'</span>':'')+
+    (canEdit?'<button class="btn sm u2del" data-act="u2del" data-id="'+r.id+'" aria-label="Zrušit 2. štáb">✕</button>':'')+'</span>'+mvHTML(r)+'<span class="state"></span></li>';}
 function fixedRow(r){return isCommit(r)||isMartini(r)||isKonec(r)||!!(r&&r.noTime);}
 /* set a row's times; lunch remembers its original planned time the first time it moves */
 function setTimes(r,f,to){if(r.from===f&&r.to===to)return false;r.from=f;r.to=to;return true;}
@@ -1235,11 +1253,11 @@ function retimeAfterDone(d,i){
 function rowLen(r){var m=spanMin(r.from,r.to);if(m==null||m>720)return 0;return m;}
 function retimeFrom(d,i){
   if(i<0)i=0; var t=null,k;
-  for(k=i-1;k>=0;k--){var p=d.rows[k];if(fixedRow(p))continue;var e=toMin(p.to)!=null?toMin(p.to):toMin(p.from);if(e!=null){t=e;break;}}
+  for(k=i-1;k>=0;k--){var p=d.rows[k];if(fixedRow(p))continue;if(p.unit2){t=toMin(p.from);if(t!=null)break;continue;}var e=toMin(p.to)!=null?toMin(p.to):toMin(p.from);if(e!=null){t=e;break;}}
   if(t==null){for(k=i;k<d.rows.length;k++){if(!fixedRow(d.rows[k])&&toMin(d.rows[k].from)!=null){t=toMin(d.rows[k].from);break;}}}
   if(t==null)t=toMin(d.shiftFrom); if(t==null)return 0;
   var n=0;
-  for(k=i;k<d.rows.length;k++){var r=d.rows[k]; if(fixedRow(r))continue; var L=rowLen(r), f=hm(t), to=hm(t+L);
+  for(k=i;k<d.rows.length;k++){var r=d.rows[k]; if(fixedRow(r))continue; if(r.unit2){var u0=toMin(r.from);if(u0==null){r.from=hm(t);u0=t;}r.to=r.from;t=u0;continue;} var L=rowLen(r), f=hm(t), to=hm(t+L);
     if(setTimes(r,f,to))n++; t+=L;}
   return n;
 }
@@ -1247,7 +1265,7 @@ function endMin(r){var t=toMin(r.to);return t!=null?t:toMin(r.from);}
 function reflowAfter(d,i,oldEnd){
   var ne=endMin(d.rows[i]); if(oldEnd==null||ne==null)return null;
   var delta=ne-oldEnd; if(!delta)return null; var n=0;
-  for(var k=i+1;k<d.rows.length;k++){var x=d.rows[k],f=toMin(x.from),t=toMin(x.to);
+  for(var k=i+1;k<d.rows.length;k++){var x=d.rows[k],f=toMin(x.from),t=toMin(x.to);if(x.unit2)break;
     if(f!=null){x.from=hm(f+delta);n++;} if(t!=null)x.to=hm(t+delta);}
   return n?{n:n,delta:delta}:null;
 }
@@ -1298,6 +1316,7 @@ function rollingShots(d,exceptId){return d.rows.filter(function(z){return z.type
 /* a shot can be set once every earlier shot is closed or is being shot right now (up to 5 shots can roll together) */
 function rowUnlocked(r){var d=day(),i=d.rows.indexOf(r);if(r.status)return true;for(var k=0;k<i;k++){var x=d.rows[k];if(x.type==="shot"&&!fin(x)&&x.status!=="rolling"&&x.status!=="partial")return false;}return true;}
 function rowHTML(r){
+  if(r.unit2)return u2HTML(r);
   var h = canEdit ? '<button class="handle" data-handle="'+r.id+'" aria-label="Přesunout">'+GRIP+'</button>' : '<span class="handle" aria-hidden="true"></span>';
   var time = esc(r.from||"")+(r.to?"–"+esc(r.to):"");
   var tapAttr = canEdit ? ' class="tap" data-act="edit" data-id="'+r.id+'"' : '';
@@ -1358,7 +1377,7 @@ function render(){zoomApply();
       '<button class="btn rfed hist" data-act="hredo" aria-label="Krok vpřed" title="Krok vpřed ('+REDO.length+')"'+(REDO.length?'':' disabled')+'>'+REDO_I+'</button>'+
       '<button class="btn rfed phmenu" data-act="menu" aria-label="Menu" title="Menu"><span class="bars"><i></i><i></i><i></i></span></button>'+
       '<span class="planwrap"><button class="btn planbtn addbtn'+(ui.addMenu?' open':'')+'" data-act="addmenu" aria-expanded="'+(ui.addMenu?'true':'false')+'"><span class="apl">+</span><span class="tl"> Přidat</span></button>'+
-      (ui.addMenu?'<span class="planveil" data-act="addclose"></span><span class="planmenu addmenu" role="menu"><button data-act="addshot" role="menuitem">+ Obraz</button>'+(obrazy().length?'<button data-act="obrazy" role="menuitem">+ Z připravených obrazů</button>':'')+'<button data-act="addnote" role="menuitem">+ Poznámka<small>příprava, oběd, herec končí…</small></button></span>':'')+'</span>'+
+      (ui.addMenu?'<span class="planveil" data-act="addclose"></span><span class="planmenu addmenu" role="menu"><button data-act="addshot" role="menuitem">+ Obraz</button>'+(obrazy().length?'<button data-act="obrazy" role="menuitem">+ Z připravených obrazů</button>':'')+'<button data-act="addnote" role="menuitem">+ Poznámka<small>příprava, oběd, herec končí…</small></button>'+(u2Idx(day())<0?'<button data-act="addu2" role="menuitem" class="u2mi">+ 2. štáb<small>oranžový pruh, vlastní časy</small></button>':'')+'</span>':'')+'</span>'+
       '<button class="btn rfed" data-act="reload" aria-label="Obnovit stránku" title="Obnovit stránku">'+REFRESH+'</button>':'<span class="ro">Jen pro čtení</span>')+
     (!canEdit&&!standalone?'<button class="btn" data-act="refresh">Obnovit</button>':'')+
     '<button class="btn wxbtn'+(wxOn()?' on':'')+'" data-act="wxtoggle" aria-pressed="'+(wxOn()?'true':'false')+'" title="Počasí '+(wxOn()?'zapnuto':'vypnuto')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7z"/><path d="M8 21v.01M12 21v.01M16 21v.01"/></svg><span class="tl">Počasí</span></button>'+
@@ -1407,9 +1426,10 @@ function placePick(s){if(!s.isNew)return "";var d=day(),a=afterRow(d),bf=beforeR
     opt("start",'Jako první položku dne')+
     (bf?opt("before",(bf.type==="shot"?'Před obrazem '+esc(bf.scene||"–"):'Před: '+esc(bf.kind||"poznámka"))+' <small>('+(bf.status==="rolling"?'probíhá':'další na řadě')+')</small>'):'')+
     (a?opt("cur",'Hned za '+esc(anchorLabel(a))+' <small>(probíhá)</small>'):'')+
-    opt("end",'Na konec dne')+
+    (u2Idx(d)>=0?opt("end",'Na konec hlavního plánu')+opt("u2",'Na konec 2. štábu'):opt("end",'Na konec dne'))+
     opt("time",'Podle času <small>(zařadí se tam, kam časem patří)</small>')+
     '</div></div>';}
+document.addEventListener("change",function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains("u2from")||!canEdit)return;var d=day(),k=u2Idx(d);if(k<0)return;var v=t.value;if(toMin(v)==null)return;d.rows[k].from=v;d.rows[k].to=v;retimeFrom(d,k+1);changed();});
 document.addEventListener("change",function(e){if(e.target.name!=="fPlace"||!ui.sheet||!ui.sheet.isNew)return;ui.sheet.place=e.target.value;if(ui.sheet.place==="time")return;
   var f=document.getElementById("fFrom"),t=document.getElementById("fTo");if(!f)return;var L=spanMin(f.value,t&&t.value);var nf=placeFrom(day(),ui.sheet.place,L);f.value=nf;
   if(t&&L!=null&&toMin(nf)!=null)t.value=hm(toMin(nf)+L);});
@@ -3355,6 +3375,7 @@ function act(a,id,el){
         if(pl==="cur"){var an=curAnchor(d);if(an)ix=d.rows.indexOf(an)+1;}
         else if(pl==="before"){var bn=beforeRow(d);if(bn)ix=d.rows.indexOf(bn);}
         else if(pl==="start")ix=0;
+        else if(pl==="end"&&u2Idx(d)>=0)ix=u2Idx(d);
         else if(pl==="time")ix=timeIndex(d,r.from);
         d.rows.splice(ix,0,r);
         if(isMartini(r))pushSend("🍸 MARTINI SHOT!",(r.from?r.from+" · ":"")+"poslední záběr dne","nd-martini");
@@ -3461,6 +3482,9 @@ function act(a,id,el){
     case "pgclear": var dk5=ui.sheet.dk, pc=rowById(ui.sheet.id).r; delete pc[DK[dk5].field]; pc[DK[dk5].auto]=false; ui.sheet=null; changed(); break;
     case "pgview":{ var dk6=ui.sheet.dk, pv=rowById(ui.sheet.id).r, f2=parseInt(val("fPgFrom"),10), t2=parseInt(val("fPgTo"),10), sid2=val("fPgSid")||(docList(dk6)[0]&&docList(dk6)[0].id);
       if(f2>0&&sid2){ui.sheet=null;render();var tmp={scene:pv.scene,motif:pv.motif};tmp[DK[dk6].field]={sid:sid2,from:f2,to:t2>=f2?t2:f2};showPdf(tmp,dk6);} break;}
+    case "addu2":{ui.addMenu=false;if(u2Idx(d)>=0)break;var st0=window.prompt("Začátek 2. štábu (čas, např. 08:00):",d.shiftFrom||"08:00");if(st0==null)break;st0=(st0||"").trim().replace(".",":");if(/^\d{1,2}$/.test(st0))st0+=":00";if(toMin(st0)==null){toast("Neplatný čas");break;}st0=hm(toMin(st0));
+      d.rows.push({id:uid(),type:"note",kind:"2. štáb",unit2:true,noState:true,from:st0,to:st0,text:"",status:""});changed();toast("2. štáb přidán – nové položky přidávej „Na konec 2. štábu“");break;}
+    case "u2del":{var ud=u2Idx(d);if(ud<0)break;if(!window.confirm("Zrušit oranžový pruh 2. štábu? Jeho řádky zůstanou a připojí se k hlavnímu plánu."))break;d.rows.splice(ud,1);retimeFrom(d,ud);changed();break;}
     case "addmenu": ui.planMenu=false; ui.timeMenu=false; ui.addMenu=!ui.addMenu; render(); break;
     case "addclose": ui.addMenu=false; render(); break;
     case "planmenu": ui.addMenu=false; ui.timeMenu=false; ui.planMenu=!ui.planMenu; render(); break;
@@ -3576,7 +3600,7 @@ function act(a,id,el){
     case "close": case "veil": if(ui.sheet&&ui.sheet.kind==="basepr"){act("basen");break;} ui.sheet=null; ui.arm=null; if(ui.actQ){ui.sheet={kind:"actors",hl:ui.actQ};ui.actQ=null;} render(); if(saveTimer==null&&saveMsg==="Neuloženo")queueSave(); break;
   }
 }
-function shiftables(d,i){var out=[];for(var k=i+1;k<d.rows.length;k++){var r=d.rows[k];if(fixedRow(r)||fin(r)||r.status==="rolling"||toMin(r.from)==null)continue;out.push(r);}return out;}
+function shiftables(d,i){var out=[];for(var k=i+1;k<d.rows.length;k++){var r=d.rows[k];if(r.unit2)break;if(fixedRow(r)||fin(r)||r.status==="rolling"||toMin(r.from)==null)continue;out.push(r);}return out;}
 function shiftAfter(d,i,delta){var n=0;shiftables(d,i).forEach(function(r){var f=hm(toMin(r.from)+delta),t=toMin(r.to)!=null?hm(toMin(r.to)+delta):f;if(setTimes(r,f,t))n++;if(d.baseAt){r.origFrom=r.from;r.origTo=r.to||r.from;}});return n;}
 function reorderCount(d,i){var c={shiftFrom:d.shiftFrom,rows:JSON.parse(JSON.stringify(d.rows))};return retimeFrom(c,i);}
 function afterReorder(d,i){if(d.baseAt){var n=reorderCount(d,i);if(n){ui.sheet={kind:"recalc",mode:"order",i:i,n:n};changed();return;}changed();return;}retimeFrom(d,i);changed();}
@@ -3591,7 +3615,8 @@ function anchorLabel(a){return a.type==="shot"?"obraz "+(a.scene||"–"):(a.kind
 function placeFrom(d,place,L){L=L||0;
   if(place==="start"){var f0=d.shiftFrom||"";if(!f0)d.rows.some(function(r){if(toMin(r.from)!=null&&!r.noTime){f0=r.from;return true;}});return f0||nowHM();}
   if(place==="before"){var b=beforeRow(d);if(b&&toMin(b.from)!=null)return hm(toMin(b.from)-L);return nowHM();}
-  var a=place==="cur"?curAnchor(d):null;if(a)return a.noTime||!(a.to||a.from)?nowHM():(a.to||a.from);return lastEnd(d)||nowHM();}
+  var a=place==="cur"?curAnchor(d):null;if(a)return a.noTime||!(a.to||a.from)?nowHM():(a.to||a.from);if(place==="end")return lastEndMain(d)||nowHM();return lastEnd(d)||nowHM();}
+function lastEndMain(d){var k=u2Idx(d);if(k<0)return lastEnd(d);for(var i=k-1;i>=0;i--){var r=d.rows[i];if(r.to)return r.to;if(r.from)return r.from;}return d.shiftFrom||"";}
 function lastEnd(d){for(var i=d.rows.length-1;i>=0;i--){var r=d.rows[i];if(r.to)return r.to;if(r.from)return r.from;}return d.shiftFrom||"";}
 
 document.addEventListener("click",function(e){
