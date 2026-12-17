@@ -54,7 +54,26 @@ function sbBuildDays(Mdays,oldDays){var oldById={};(oldDays||[]).forEach(functio
     nd.rows=rows;nd._sig=sig;
     if(od)["baseAt","disp","actAsk"].forEach(function(k){if(od[k]!==undefined&&nd[k]===undefined)nd[k]=od[k];});
     return nd;});}
-function sbApply(M,at){if(!M||!M.days)return;SB_M=M;try{LS.setItem("nd.sbsrc",JSON.stringify({at:at,m:M}));}catch(_){}
+/* ---------- ochrana dat storyboardu ----------
+   Plán Mariky se smí vložit jen do načtených dat storyboardu (z cache nebo ze serveru),
+   jinak by se uložila prázdná data a přepsala storyboardy na serveru. */
+var sbMainOk=false,sbKnown=-1,sbAllowDrop=false;
+function sbCount(o){var sc=o&&o.sb&&o.sb.scenes;if(!sc)return 0;var n=0;Object.keys(sc).forEach(function(k){n+=(sc[k].shots||[]).length;});return n;}
+(function(){var _al=applyLive;applyLive=function(snap){var th=0;try{th=snap&&snap.exists?(+snap.data().savedAt||0):0;}catch(_){}var r=_al(snap);if(canEdit&&liveRow===PID_MAIN&&snap&&(!snap.exists||(+S.savedAt||0)>=th)){sbMainOk=true;if(sbKnown<0||sbCount(S)>sbKnown)sbKnown=sbCount(S);}return r;};
+  var _cl=cacheLoad;cacheLoad=function(k){var r=_cl(k);if(r&&liveRow===PID_MAIN&&(!k||k===cacheKey())&&S.sb){sbMainOk=true;sbKnown=Math.max(sbKnown,sbCount(S));}return r;};
+  var _cs=cacheSave;cacheSave=function(){try{LS.setItem(cacheKey(),JSON.stringify(S));}catch(e){try{LS.removeItem("nd.sbsrc");LS.setItem(cacheKey(),JSON.stringify(S));}catch(_){}}};
+  var _qs=queueSave;queueSave=function(){var n=sbCount(S);
+    if(canEdit&&sbKnown>0&&n===0&&!sbAllowDrop){console.warn("sb guard: prázdné storyboardy se neuloží");setSave("Neuloženo – chybí storyboardy, načítám znovu…");sbMainOk=false;try{webFetch();}catch(_){}return;}
+    if(n>0){sbKnown=n;sbBackupSoon();}else if(sbAllowDrop)sbKnown=0;sbAllowDrop=false;return _qs.apply(this,arguments);};})();
+/* záloha storyboardů na server: řádek „<projekt>-sbbak-RRRRMMDD“ (jedna na den, přepisuje se během dne) + v tomto iPadu */
+var sbBakT=null;
+function sbBackupSoon(){if(sbBakT||!(WEB&&SB&&canEdit))return;sbBakT=setTimeout(function(){sbBakT=null;var n=sbCount(S);if(!n)return;var t=new Date(),id=PID_MAIN.replace(/-main$/,"")+"-sbbak-"+t.getFullYear()+pad(t.getMonth()+1)+pad(t.getDate());
+  var j={sb:S.sb,days:S.days,at:Date.now(),shots:n};SB.from("plan").upsert({id:id,json:j,saved_at:Date.now(),updated_at:t.toISOString()}).then(function(r){if(r.error)console.warn("sb backup",r.error.message);});},60000);}
+function sbBakList(){return SB.from("plan").select("id,saved_at").like("id",PID_MAIN.replace(/-main$/,"")+"-sbbak-%").order("id",{ascending:false}).limit(30);}
+function sbRestore(j,label){if(!j||!j.sb||!j.sb.scenes){toast("V záloze nejsou storyboardy");return;}var n=sbCount(j);if(!window.confirm("Obnovit storyboardy ze zálohy "+label+" ("+Object.keys(j.sb.scenes).length+" obrazů, "+n+" záběrů)? Současné storyboardy se nahradí."))return;
+  S.sb=JSON.parse(JSON.stringify(j.sb));if(j.days){var od={};j.days.forEach(function(d){od[d.id]=d;});S.days.forEach(function(d){var o=od[d.id];if(o&&!d.rows.some(function(r){return r.sbShot;}))d.rows=o.rows;});}
+  sbKnown=sbCount(S);ui.sheet={kind:"sblist"};sbRefresh();queueSave();toast("Storyboardy obnoveny ("+sbKnown+" záběrů)");}
+function sbApply(M,at){if(!M||!M.days)return;if(!sbMainOk){SB_M=M;sbLater=at||1;return;}SB_M=M;try{LS.setItem("nd.sbsrc",JSON.stringify({at:at,m:M}));}catch(_){}
   var o=JSON.parse(JSON.stringify(M));delete o.savedAt;
   o.days=sbBuildDays(M.days,S.days);o.sb=sbData();delete o.sb._reord;delete o.sb._reset;o.sbSrcAt=at;
   ["mynotesKeep"].forEach(function(k){if(S[k]!==undefined)o[k]=S[k];});
@@ -73,7 +92,7 @@ function sbPull(force){sbErr="";if(!(WEB&&SB&&canEdit)){sbErr="nejsi přihláše
   }).catch(function(e){console.warn("sb pull",e);sbErr=String(e&&e.message||e);}).then(function(){sbPulling=null;});return sbPulling;}
 var sbLater=0,sbErr="";
 function sbPoll(){if(sbPollT)return;sbPollT=setInterval(function(){if(!canEdit||document.visibilityState!=="visible")return;
-  if(sbLater&&!ui.sheet){var a=sbLater;sbLater=0;sbApply(SB_M,a);return;}
+  if(sbLater&&!ui.sheet&&sbMainOk){var a=sbLater;sbLater=0;sbApply(SB_M,a);return;}
   SB.from("plan").select("saved_at").eq("id",SB_SRC).maybeSingle().then(function(r){if(r&&r.data&&+r.data.saved_at!==+S.sbSrcAt)sbPull(true);});},20000);
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&canEdit)sbPull(false);});}
 function sbStart(){if(!WEB||!SB)return;setTimeout(function(){sbPull(true);},1800);sbPoll();}
@@ -166,8 +185,10 @@ function sbSuggest(k,f){var c=(brkData(k)||{}).c||{},o=(sbCats()[f]||[]).slice()
 
 /* ---------- okna ---------- */
 function sbSheetHTML(s){if(s.kind==="sbimged")return sbImgEdHTML(s);if(s.kind==="sbprint")return sbPrintSheetHTML(s);var ch=sbCatSheetHTML(s);if(ch!==null)return ch;
+  if(s.kind==="sbbak"){var L=s.list||[];return '<div class="veil mveil" data-act="veil"><div class="sheet wide chrfull mfull sbfull" role="dialog" aria-modal="true"><div class="mtop"><h2>Zálohy storyboardů</h2><span class="memo2">ukládají se automaticky na server, jedna za každý den</span><button class="btn" data-act="sbbakfile">Obnovit ze souboru…</button><button class="btn mclose" data-act="sblistopen">Zpět</button></div><div class="sbwrap">'+
+    (L.length?L.map(function(x){var dd=x.id.split("-sbbak-")[1]||"";return '<div class="sbli"><div class="sblh"><b>'+esc(dd.slice(6,8)+". "+dd.slice(4,6)+". "+dd.slice(0,4))+'</b><span>uloženo '+esc(new Date(+x.saved_at).toLocaleString("cs-CZ"))+'</span><button class="btn primary" data-act="sbbakgo" data-id="'+esc(x.id)+'">Obnovit</button></div></div>';}).join(""):'<p class="memo2" style="padding:24px">Zatím žádná záloha na serveru. Ukládá se automaticky od této verze.</p>')+'</div></div></div>';}
   if(s.kind==="sblist"){var D=sbData(),ks=Object.keys(D.scenes).filter(function(k){return D.scenes[k].shots&&D.scenes[k].shots.length;}).sort(function(a,b){return (parseInt(a,10)||0)-(parseInt(b,10)||0)||(a<b?-1:1);});
-    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 17. 12. 20:00</span><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
+    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 17. 12. 20:45</span><button class="btn" data-act="sbbak">Zálohy</button><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
       '<div class="sbwrap">'+(ks.length?ks.map(function(k){var sc=D.scenes[k],pl=[];S.days.forEach(function(d){if(d.rows.some(function(r){return r.type==="shot"&&sbKeyFor(r.scene)===k;}))pl.push(d.label||fmtDate(d.date));});
         return '<div class="sbli"><div class="sblh"><b>Obraz '+esc(k)+'</b><span>'+sc.shots.length+' záběrů'+(pl.length?' · točí se: '+esc(pl.join(", ")):' · zatím není v plánu')+'</span><button class="btn" data-act="sbed" data-sc="'+esc(k)+'">Upravit záběry</button><button class="btn danger" data-act="sbscdel" data-sc="'+esc(k)+'">Smazat</button></div>'+
           '<div class="sbstrip">'+sc.shots.map(function(x){return '<figure data-act="sbed" data-sc="'+esc(k)+'">'+(x.img?'<img src="'+esc(x.img)+'" loading="lazy" alt="">':'<span class="noimg">bez obrázku</span>')+'<figcaption>'+esc(k+"/"+x.no)+' '+esc(x.type||"")+'</figcaption></figure>';}).join("")+'</div></div>';}).join(""):
@@ -215,13 +236,16 @@ function sbAct(a,el){if(sbIeAct(a,el))return true;if(sbPrintAct(a,el))return tru
     case "mvup": case "mvdown":{var mid=el.getAttribute("data-id");if(!ui.sbClassic||!mid)return false;return sbGroupMove(a,mid);}
     case "sbdayreset":{ui.planMenu=false;if(!window.confirm("Seřadit řádky tohoto dne znovu podle plánu Mariky? Tvoje ruční přeskládání tohoto dne se zruší."))return true;var D8=sbData();D8._reset={};D8._reset[day().id]=1;sbRefresh();toast("Den seřazen podle Mariky");return true;}
     case "sbmode": ui.sbClassic=!ui.sbClassic;try{LS.setItem("nd.sbclassic",ui.sbClassic?"1":"0");}catch(_){}render();toast(ui.sbClassic?"Klasické zobrazení – obrazy":"Storyboard – záběry");return true;
+    case "sbbak":{if(!(WEB&&SB&&canEdit)){toast("Jen pro přihlášeného editora");return true;}toast("Načítám zálohy…");sbBakList().then(function(r){if(r.error){toast("Zálohy: "+r.error.message);return;}ui.sheet={kind:"sbbak",list:r.data||[]};render();});return true;}
+    case "sbbakgo":{var bid=el.getAttribute("data-id");SB.from("plan").select("json").eq("id",bid).maybeSingle().then(function(r){if(r.error||!r.data){toast("Zálohu se nepodařilo načíst");return;}var j=typeof r.data.json==="string"?JSON.parse(r.data.json):r.data.json;sbRestore(j,bid.split("-sbbak-")[1]);});return true;}
+    case "sbbakfile":{var fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json,text/html,.html";fi.onchange=function(){var f=fi.files&&fi.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var j=parseImport(rd.result);if(j&&!j.sb&&j.json)j=j.json;sbRestore(j,f.name);}catch(e){toast("Soubor nejde přečíst");}};rd.readAsText(f);};fi.click();return true;}
     case "sblistopen": ui.planMenu=false;ui.sheet={kind:"sblist"};render();return true;
     case "sbpull": ui.planMenu=false;toast("Načítám plán z Mariky…");sbPull(true).then(function(){toast(sbErr?"Plán z Mariky se nepodařilo načíst: "+sbErr:"Plán z Mariky načten ("+S.days.length+" dní)");});return true;
     case "sbpick": sbPick();return true;
     case "sbasg": case "sbasgall": case "sbasgnone":{sbEdCollect();var sk=el.getAttribute("data-sc"),pp=el.getAttribute("data-p"),scx=sbScene(sk);if(!scx)return true;scx.assign=scx.assign||{};var LL=scx.assign[pp]||[];
       if(a==="sbasgall")LL=scx.shots.map(function(q){return q.id;});else if(a==="sbasgnone")LL=[];else{var sid=el.getAttribute("data-s"),ix=LL.indexOf(sid);if(ix>=0)LL.splice(ix,1);else LL.push(sid);}
       scx.assign[pp]=scx.shots.map(function(q){return q.id;}).filter(function(id){return LL.indexOf(id)>=0;});var wy=document.querySelector(".sbwrap"),yy=wy?wy.scrollTop:0;render();var w2=document.querySelector(".sbwrap");if(w2)w2.scrollTop=yy;queueSave();return true;}
-    case "sbscdel":{var kk=el.getAttribute("data-sc");if(!window.confirm("Smazat celý storyboard obrazu "+kk+"? Záběry zmizí z natáčecích dnů a obraz se zobrazí jako jeden řádek."))return true;delete sbData().scenes[kk];sbRefresh();render();toast("Storyboard obrazu "+kk+" smazán");return true;}
+    case "sbscdel":{sbAllowDrop=true;var kk=el.getAttribute("data-sc");if(!window.confirm("Smazat celý storyboard obrazu "+kk+"? Záběry zmizí z natáčecích dnů a obraz se zobrazí jako jeden řádek."))return true;delete sbData().scenes[kk];sbRefresh();render();toast("Storyboard obrazu "+kk+" smazán");return true;}
     case "sbsave": sbSaveImport();return true;
     case "sbed": ui.sheet={kind:"sbed",sc:el.getAttribute("data-sc")};render();var sw=document.querySelector(".sbwrap");if(sw)sw.scrollTop=0;return true;
     case "sbedclose": sbEdCollect();ui.sheet={kind:"sblist"};sbRefresh();return true;
