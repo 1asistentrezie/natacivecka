@@ -1006,7 +1006,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="17. 12. 19:30";
+var APP_BUILD="17. 12. 20:00";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
@@ -1423,6 +1423,7 @@ function timeIndex(d,from){var m=toMin(from);if(m==null)return d.rows.length;for
 function placePick(s){if(!s.isNew)return "";var d=day(),a=afterRow(d),bf=beforeRow(d),pl=s.place||"end";
   var opt=function(v,txt){return '<label><input type="radio" name="fPlace" value="'+v+'"'+(pl===v?' checked':'')+'> '+txt+'</label>';};
   return '<div class="f"><span class="lab">Kam přidat</span><div class="placepick">'+
+    (/^(pre|post):/.test(pl)?(function(){var py=rowById(pl.slice(pl.indexOf(":")+1)),nm=py?(py.r.type==="shot"?"obraz "+(py.r.scene||"")+(py.r.sbNo?"/"+py.r.sbNo:""):(py.r.kind||"řádek")):"";return opt(pl,(pl[1]==="r"?'Před ':'Za ')+'vybraný '+esc(nm)+' <small>(další řádky se posunou)</small>');})():'')+
     opt("start",'Jako první položku dne')+
     (bf?opt("before",(bf.type==="shot"?'Před obrazem '+esc(bf.scene||"–"):'Před: '+esc(bf.kind||"poznámka"))+' <small>('+(bf.status==="rolling"?'probíhá':'další na řadě')+')</small>'):'')+
     (a?opt("cur",'Hned za '+esc(anchorLabel(a))+' <small>(probíhá)</small>'):'')+
@@ -3376,8 +3377,10 @@ function act(a,id,el){
         else if(pl==="before"){var bn=beforeRow(d);if(bn)ix=d.rows.indexOf(bn);}
         else if(pl==="start")ix=0;
         else if(pl==="end"&&u2Idx(d)>=0)ix=u2Idx(d);
+        else if(/^(pre|post):/.test(pl||"")){var pyy=rowById(pl.slice(pl.indexOf(":")+1));if(pyy)ix=pyy.i+(pl[1]==="r"?0:1);var selIns=true;}
         else if(pl==="time")ix=timeIndex(d,r.from);
         d.rows.splice(ix,0,r);
+        if(selIns&&!fixedRow(r)&&toMin(r.from)!=null){var pf=r.from,pl2=rowLen(r);retimeFrom(d,ix);if(!r.from){r.from=pf;r.to=hm(toMin(pf)+pl2);}}
         if(isMartini(r))pushSend("🍸 MARTINI SHOT!",(r.from?r.from+" · ":"")+"poslední záběr dne","nd-martini");
         else if(isKonec(r))pushSend("🏁 KONEC NATÁČENÍ","Děkuji všem!"+(r.from?" ("+r.from+")":""),"nd-konec");
         else if(/^POZOR/.test(r.kind||""))pushSend("⚠️ "+r.kind,(r.text||"")+(r.from?" ("+r.from+")":""),"nd-pozor");
@@ -3613,6 +3616,7 @@ function askBase(d){if(!canEdit||standalone||ui.sheet||!d||d.baseAt||!d.date||d.
 function curAnchor(d){for(var i=d.rows.length-1;i>=0;i--)if(d.rows[i].status==="rolling")return d.rows[i];return null;}
 function anchorLabel(a){return a.type==="shot"?"obraz "+(a.scene||"–"):(a.kind||"poznámka");}
 function placeFrom(d,place,L){L=L||0;
+  if(/^(pre|post):/.test(place||"")){var py=rowById(place.slice(place.indexOf(":")+1));if(py){var pr=py.r;if(place[1]==="r")return pr.from||lastEnd(d)||nowHM();return pr.to||pr.from||nowHM();}}
   if(place==="start"){var f0=d.shiftFrom||"";if(!f0)d.rows.some(function(r){if(toMin(r.from)!=null&&!r.noTime){f0=r.from;return true;}});return f0||nowHM();}
   if(place==="before"){var b=beforeRow(d);if(b&&toMin(b.from)!=null)return hm(toMin(b.from)-L);return nowHM();}
   var a=place==="cur"?curAnchor(d):null;if(a)return a.noTime||!(a.to||a.from)?nowHM():(a.to||a.from);if(place==="end")return lastEndMain(d)||nowHM();return lastEnd(d)||nowHM();}
