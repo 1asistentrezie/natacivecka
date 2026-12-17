@@ -167,7 +167,7 @@ function sbSuggest(k,f){var c=(brkData(k)||{}).c||{},o=(sbCats()[f]||[]).slice()
 /* ---------- okna ---------- */
 function sbSheetHTML(s){if(s.kind==="sbimged")return sbImgEdHTML(s);if(s.kind==="sbprint")return sbPrintSheetHTML(s);var ch=sbCatSheetHTML(s);if(ch!==null)return ch;
   if(s.kind==="sblist"){var D=sbData(),ks=Object.keys(D.scenes).sort(function(a,b){return (parseInt(a,10)||0)-(parseInt(b,10)||0)||(a<b?-1:1);});
-    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 17. 12. 19:10</span><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
+    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 17. 12. 19:15</span><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
       '<div class="sbwrap">'+(ks.length?ks.map(function(k){var sc=D.scenes[k],pl=[];S.days.forEach(function(d){if(d.rows.some(function(r){return r.type==="shot"&&sbKeyFor(r.scene)===k;}))pl.push(d.label||fmtDate(d.date));});
         return '<div class="sbli"><div class="sblh"><b>Obraz '+esc(k)+'</b><span>'+sc.shots.length+' záběrů'+(pl.length?' · točí se: '+esc(pl.join(", ")):' · zatím není v plánu')+'</span><button class="btn" data-act="sbed" data-sc="'+esc(k)+'">Upravit záběry</button><button class="btn danger" data-act="sbscdel" data-sc="'+esc(k)+'">Smazat</button></div>'+
           '<div class="sbstrip">'+sc.shots.map(function(x){return '<figure data-act="sbed" data-sc="'+esc(k)+'">'+(x.img?'<img src="'+esc(x.img)+'" loading="lazy" alt="">':'<span class="noimg">bez obrázku</span>')+'<figcaption>'+esc(k+"/"+x.no)+' '+esc(x.type||"")+'</figcaption></figure>';}).join("")+'</div></div>';}).join(""):
@@ -413,6 +413,7 @@ var SB_PRINTER='<svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="2
 function sbPrintBtn(){return '<button class="sharebtn sbprintbtn" data-act="sbprint" aria-label="Tisk a PDF" title="Tisk a PDF">'+SB_PRINTER+'</button>';}
 /* denní doba záběru (DEN / NOC / PODVEČER) jako bublina v barvě nastavené pro INT/EXT/denní dobu */
 function sbTodWord(r){var t=String(r&&r.tod||"").trim();if(!t)return "";var w=t.split("/").pop().trim();return w||t;}
+function sbTodCls(r){var t=String(r&&r.tod||"").trim();for(var i=0;i<TODS.length;i++)if(TODS[i][0]===t)return " sbt-"+TODS[i][1].slice(2);return "";}
 function sbTodChip(r){var t=String(r&&r.tod||"").trim();if(!t)return "";var c="";for(var i=0;i<TODS.length;i++)if(TODS[i][0]===t)c=TODS[i][1];
   return '<span class="tod sbtod '+c+'">'+esc(sbTodWord(r))+'</span>';}
 function sbPrRows(d,s){var R=(u2Idx(d)>=0&&s.unit&&s.unit!=="all"?u2Rows(d,s.unit):d.rows).filter(function(r){return r.type==="shot"||r.type==="note";});if(s.mode==="sel")R=R.filter(function(r){return s.sel[r.id];});return R;}

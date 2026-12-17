@@ -189,6 +189,13 @@
 .row.shot.sbr .no .tod.sbtod{font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:999px;margin:0 0 3px;line-height:1.2;color:#1d1d1f;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-width:1px;border-style:solid}
 .sbpr .n .tod.sbtod{display:block;font-size:10px;padding:1px 6px;border-radius:999px;margin-bottom:2px;text-align:center}
 
+.row.shot.sbr[class*=" sbt-"] .time{align-self:stretch!important;display:flex;flex-direction:column;justify-content:center;margin:0;border-radius:0}
+.row.shot.sbr.sbt-intden .time{background:#FFF0A6}
+.row.shot.sbr.sbt-extden .time{background:#FFFFFF}
+.row.shot.sbr.sbt-podv .time{background:#E3D4F8}
+.row.shot.sbr.sbt-intnoc .time{background:#CBF0C6}
+.row.shot.sbr.sbt-extnoc .time{background:#C9E2FB}
+
 </style>
 <title>Marika Storyboard</title>
 <meta name="theme-color" content="#161B1E">
@@ -1529,7 +1536,7 @@ function rowHTML(r){if(r.sbVirt&&canEdit){canEdit=false;try{return rowHTML(r);}f
   if(canEdit&&!locked) state='<button class="stav s-'+(r.status||"none")+'" data-act="state" data-id="'+r.id+'">'+inner+'</button>';
   else if(canEdit&&locked) state='<span class="stav s-none locked" title="Nejdřív uzavřete předchozí obraz"><span>STAV</span><span class="t">po předchozím</span></span>';
   else state=r.status?'<span class="stav s-'+r.status+'">'+inner+'</span>':'<span class="wait">čeká</span>';
-  return '<li class="row shot'+(r.sbNo&&!r.sbVirt?' sbr':'')+(r.status==="rolling"?' current':'')+(r.status==="done"?' done':'')+(r.status==="moved"?' moved':'')+(r.status==="partial"?' partial':'')+'" data-id="'+r.id+'">'+h+
+  return '<li class="row shot'+(r.sbNo&&!r.sbVirt?' sbr'+sbTodCls(r):'')+(r.status==="rolling"?' current':'')+(r.status==="done"?' done':'')+(r.status==="moved"?' moved':'')+(r.status==="partial"?' partial':'')+'" data-id="'+r.id+'">'+h+
     '<span class="time'+paceCls(r)+'"'+tapAttr+'><span>'+(time||"—")+'</span>'+(spanMin(r.from,r.to)!=null?'<span class="dur">'+fmtDur(spanMin(r.from,r.to))+'</span>':'')+wxRowHTML(r)+paceHTML(r)+planLine(r)+'</span>'+
     '<span class="no'+(String(r.scene||"").length>6?' sz-l':String(r.scene||"").length>4?' sz-m':'')+'"'+(r.sbNo?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'>'+(r.sbNo?(sbTodChip(r)||'<small>ZÁBĚR</small>'):'<small>OBRAZ</small>')+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>':'')+'</span>'+
     infoHTML(r,tapAttr)+
@@ -4217,7 +4224,7 @@ function sbSuggest(k,f){var c=(brkData(k)||{}).c||{},o=(sbCats()[f]||[]).slice()
 /* ---------- okna ---------- */
 function sbSheetHTML(s){if(s.kind==="sbimged")return sbImgEdHTML(s);if(s.kind==="sbprint")return sbPrintSheetHTML(s);var ch=sbCatSheetHTML(s);if(ch!==null)return ch;
   if(s.kind==="sblist"){var D=sbData(),ks=Object.keys(D.scenes).sort(function(a,b){return (parseInt(a,10)||0)-(parseInt(b,10)||0)||(a<b?-1:1);});
-    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 17. 12. 19:10</span><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
+    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 17. 12. 19:15</span><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
       '<div class="sbwrap">'+(ks.length?ks.map(function(k){var sc=D.scenes[k],pl=[];S.days.forEach(function(d){if(d.rows.some(function(r){return r.type==="shot"&&sbKeyFor(r.scene)===k;}))pl.push(d.label||fmtDate(d.date));});
         return '<div class="sbli"><div class="sblh"><b>Obraz '+esc(k)+'</b><span>'+sc.shots.length+' záběrů'+(pl.length?' · točí se: '+esc(pl.join(", ")):' · zatím není v plánu')+'</span><button class="btn" data-act="sbed" data-sc="'+esc(k)+'">Upravit záběry</button><button class="btn danger" data-act="sbscdel" data-sc="'+esc(k)+'">Smazat</button></div>'+
           '<div class="sbstrip">'+sc.shots.map(function(x){return '<figure data-act="sbed" data-sc="'+esc(k)+'">'+(x.img?'<img src="'+esc(x.img)+'" loading="lazy" alt="">':'<span class="noimg">bez obrázku</span>')+'<figcaption>'+esc(k+"/"+x.no)+' '+esc(x.type||"")+'</figcaption></figure>';}).join("")+'</div></div>';}).join(""):
@@ -4463,6 +4470,7 @@ var SB_PRINTER='<svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="2
 function sbPrintBtn(){return '<button class="sharebtn sbprintbtn" data-act="sbprint" aria-label="Tisk a PDF" title="Tisk a PDF">'+SB_PRINTER+'</button>';}
 /* denní doba záběru (DEN / NOC / PODVEČER) jako bublina v barvě nastavené pro INT/EXT/denní dobu */
 function sbTodWord(r){var t=String(r&&r.tod||"").trim();if(!t)return "";var w=t.split("/").pop().trim();return w||t;}
+function sbTodCls(r){var t=String(r&&r.tod||"").trim();for(var i=0;i<TODS.length;i++)if(TODS[i][0]===t)return " sbt-"+TODS[i][1].slice(2);return "";}
 function sbTodChip(r){var t=String(r&&r.tod||"").trim();if(!t)return "";var c="";for(var i=0;i<TODS.length;i++)if(TODS[i][0]===t)c=TODS[i][1];
   return '<span class="tod sbtod '+c+'">'+esc(sbTodWord(r))+'</span>';}
 function sbPrRows(d,s){var R=(u2Idx(d)>=0&&s.unit&&s.unit!=="all"?u2Rows(d,s.unit):d.rows).filter(function(r){return r.type==="shot"||r.type==="note";});if(s.mode==="sel")R=R.filter(function(r){return s.sel[r.id];});return R;}

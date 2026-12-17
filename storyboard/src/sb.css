@@ -179,3 +179,10 @@
 
 .row.shot.sbr .no .tod.sbtod{font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:999px;margin:0 0 3px;line-height:1.2;color:#1d1d1f;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-width:1px;border-style:solid}
 .sbpr .n .tod.sbtod{display:block;font-size:10px;padding:1px 6px;border-radius:999px;margin-bottom:2px;text-align:center}
+
+.row.shot.sbr[class*=" sbt-"] .time{align-self:stretch!important;display:flex;flex-direction:column;justify-content:center;margin:0;border-radius:0}
+.row.shot.sbr.sbt-intden .time{background:#FFF0A6}
+.row.shot.sbr.sbt-extden .time{background:#FFFFFF}
+.row.shot.sbr.sbt-podv .time{background:#E3D4F8}
+.row.shot.sbr.sbt-intnoc .time{background:#CBF0C6}
+.row.shot.sbr.sbt-extnoc .time{background:#C9E2FB}
