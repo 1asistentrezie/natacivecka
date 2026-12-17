@@ -28,7 +28,7 @@ i = s.rindex("if(standalone)goStandalone(); else if(WEB)webConnect(); else conne
 s = s[:i] + core + "\n" + s[i:]
 # řádek záběru: obrázek, číslo záběru, doplňky
 R("""<small>OBRAZ</small>'+esc(r.scene||"–")+'</span>'""",
-  """'+(r.sbNo?(sbTodChip(r)||'<small>ZÁBĚR</small>'):'<small>OBRAZ</small>')+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>':'')+'</span>'""")
+  """<small>'+(r.sbNo?'ZÁBĚR':'OBRAZ')+'</small>'+esc(r.scene||"–")+(r.sbNo?'<b class="sbno">/'+esc(r.sbNo)+'</b>':'')+'</span>'""")
 R("""'<span class="mr"><span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+""",
   """'<span class="mr'+(r.sbImg?' hassb':'')+'">'+sbImgHTML(r)+'<span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note?'<span class="memo">'+esc(r.note)+'</span>':'')+""")
 R("""'<span class="roles"'+tapAttr+'>'+roles+'</span></span>'+""", """'<span class="roles"'+(r.sbNo&&canEdit?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'>'+roles+'</span>'+(r.sbNo?sbX2HTML(r):'')+'</span>'+""")
@@ -37,7 +37,8 @@ R("""'<span class="planver" title="Verze natáčecího plánu">Plán: '+esc(d.pl
 R("""'<li class="row shot'""", """'<li class="row shot'+(r.sbNo&&!r.sbVirt?' sbr'+sbTodCls(r):'')""")
 R('dejHTML(r,"dej-out")', '(r.sbNo?sbDejHTML(r):dejHTML(r,"dej-out"))')
 R("return roleChip(x,rd,r);", "return r.sbNo?sbTint(roleChip(x,rd,r),sbColor(\"cast\",x)):roleChip(x,rd,r);")
-R("""'"'+tapAttr+'>'+(r.sbNo?(sbTodChip""", """'"'+(r.sbNo?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'>'+(r.sbNo?(sbTodChip""")
+R("""'"'+tapAttr+'><small>""", """'"'+(r.sbNo?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'><small>""")
+R("""'<span class="dur">'+fmtDur(spanMin(r.from,r.to))+'</span>':'')+wxRowHTML(r)""", """'<span class="dur">'+fmtDur(spanMin(r.from,r.to))+'</span>':'')+(r.sbNo?sbTodChip(r):'')+wxRowHTML(r)""")
 # menu Plán: plán se bere z Mariky
 R("""<button data-act="editday" role="menuitem">Upravit den</button><button data-act="newday" role="menuitem">+ Nový den</button><button data-act="planupdopen" role="menuitem">Aktualizovat podle nové verze<small>vložit aktuální plán (PDF)</small></button>""",
   """<button data-act="sblistopen" role="menuitem">Storyboardy<small>nahrát PDF, upravit záběry</small></button><button data-act="sbpull" role="menuitem">Načíst změny z Mariky<small>plán se bere z aplikace Marika</small></button><button data-act="sbdayreset" role="menuitem">Seřadit den podle Mariky<small>zruší ruční přeskládání dne</small></button>""")
