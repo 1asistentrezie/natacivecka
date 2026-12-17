@@ -410,6 +410,8 @@ function sbCardHTML(s){var x=rowById(s.id);if(!x)return "";var r=x.r,o=sbShotByR
     (ed?'<div class="bktabs">'+tabs.map(function(k){return '<button class="bktab" style="--bc:#8C969E" data-act="sbcopen" data-k="'+esc(k)+'">'+esc(sbCatName(k))+'</button>';}).join("")+'<button class="bktab add" data-act="sbcatnew">+ Další</button></div>':'')+'</div>';
   setTimeout(function(){sbCardPos();var q=document.querySelector(".sbpopq");if(q)sbPopFilter(q);},0);
   return '<div class="sbcveil"><div class="sheet wide bksheet sbcsheet" role="dialog" aria-modal="true">'+b+'</div></div>';}
+/* diagnostika: chybu ukázat na obrazovce, ať ji jde nahlásit */
+window.addEventListener("error",function(e){try{toast("Chyba: "+((e&&e.message)||"?")+(e&&e.lineno?" (ř. "+e.lineno+")":""));}catch(_){}});
 /* ---------- výběr řádku: 1. klepnutí zvýrazní (+ poznámka před/za), 2. klepnutí otevře složku ---------- */
 function sbSceneEnsure(r){if(!r||r.type!=="shot"||sbSceneFor(r.scene))return;var D=sbData(),k=sbKeyFor(r.scene);if(!k)return;D.scenes[k]={shots:[],def:{cast:null,stunts:"",cars:"",tech:"",note:""},src:"",at:Date.now(),nosb:1};}
 function sbOpenCard(id){var x=rowById(id);if(!x||x.r.type!=="shot")return;var r=x.r;if(canEdit){sbCats();if(!r.sbShot)sbSceneEnsure(r);}

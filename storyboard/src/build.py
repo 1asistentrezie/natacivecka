@@ -53,7 +53,7 @@ R('"login","dologin"].indexOf(a)<0)return;', '"login","dologin","sbview","sbvgo"
 R("cacheLoad(); render(); webSubscribe();\n}", "cacheLoad(); render(); webSubscribe(); sbStart();\n}")
 # přepínač storyboard / klasické zobrazení
 R("""''))+'</div>'+\n    '<div class="slot s-clock">""", """''))+sbPrintBtn()+sbModeBtn()+'</div>'+\n    '<div class="slot s-clock">""")
-R("function render(){zoomApply();", "function render(){var __c=null;if(ui.sbClassic&&!CHR_D){__c=sbCollapse(day());if(__c)CHR_D=__c;}try{return renderCore();}finally{if(__c)CHR_D=null;try{sbSelPaint();}catch(_){}}}\nfunction renderCore(){zoomApply();")
+R("function render(){zoomApply();", "function render(){var __c=null;if(ui.sbClassic&&!CHR_D){__c=sbCollapse(day());if(__c)CHR_D=__c;}try{return renderCore();}catch(err){console.error(err);try{toast('Chyba zobrazení: '+(err&&err.message||err));}catch(_){}}finally{if(__c)CHR_D=null;try{sbSelPaint();}catch(_){}}}\nfunction renderCore(){zoomApply();")
 R("function rowHTML(r){", "function rowHTML(r){if(r.sbVirt&&canEdit){canEdit=false;try{return rowHTML(r);}finally{canEdit=true;}}")
 R('"sbview","sbvgo"].indexOf(a)<0)return;', '"sbview","sbvgo","sbmode","sbpk","sbcgo","sbpkdone","sbprint","sbselopen","sbselx","sbprmode","sbprunit","sbprsel","sbprall","sbprgo"].indexOf(a)<0)return;')
 # styly
