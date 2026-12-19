@@ -210,3 +210,17 @@ li.row.sbsel>*{filter:none}
 .sbmini .sbpknote{width:100%;box-sizing:border-box;font:400 17px/1.4 var(--f-body,inherit);padding:8px;border:2px solid #F4C631;border-radius:8px;margin-bottom:8px}
 .row.shot .sbl[data-cat],.row.shot .roles{cursor:pointer}
 .sbcard.sbscn .sbctop .sbcg{flex:1}
+/* malé okno kategorie v řádku – kompaktní */
+.sbmini{border-width:1.5px;border-radius:9px}
+.sbmini .sbminih{padding:4px 6px 4px 9px;gap:6px}.sbmini .sbminih b{font-size:12px}.sbmini .sbminih span{font-size:11px}
+.sbmini .sbminih .btn{font-size:11px;padding:2px 7px;min-height:0;min-width:0;height:22px;line-height:1}
+.sbmini .sbpop{padding:5px!important;gap:4px!important}
+.sbmini .sbpopq{font-size:13px;padding:4px 7px;border-radius:6px}
+.sbmini .sbpopl{gap:0!important}
+.sbmini .sbpopi{font-size:13px;padding:2px 4px;gap:6px;border-radius:4px;min-height:0;line-height:1.25}
+.sbmini .sbpopi .cb{width:14px;height:14px;border-width:1.5px;border-radius:3px;font-size:10px}
+.sbmini .sbpopi .nm{gap:5px}.sbmini .sbnum{min-width:18px;height:17px;font-size:11px;padding:0 3px;border-radius:3px}
+.sbmini .sbpopok{font-size:12px;padding:3px 10px;min-height:0;height:24px}
+.sbmini .sbpknote{font-size:13px;padding:5px;margin-bottom:4px}
+.sbmini .sbpopl .sbpopi{flex:none;padding:3px 4px;min-height:22px}
+.sbmini .btn.sm.sbpopok{font-size:12px;padding:2px 12px;min-height:0;min-width:0;height:24px;line-height:1}
