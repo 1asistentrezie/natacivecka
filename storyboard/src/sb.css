@@ -275,3 +275,6 @@ li.row.sbdrag{opacity:.45}
 #sbdropline{position:fixed;height:4px;background:#2E6BD6;border-radius:2px;z-index:80;pointer-events:none;box-shadow:0 0 0 2px rgba(46,107,214,.25)}
 #sbdropline span{position:absolute;left:8px;top:-11px;background:#2E6BD6;color:#fff;font:700 12px/1 system-ui,sans-serif;padding:4px 8px;border-radius:999px;white-space:nowrap}
 li.row.shot.sbsel{cursor:grab}
+
+.sbcm .sbcmq{margin:4px 6px;padding:5px 8px;font:inherit;font-size:13px;border:1.5px solid #2E6BD6;border-radius:6px;width:calc(100% - 12px);box-sizing:border-box}
+.sbcm .sbcmnew{color:#1747A6;font-weight:700}
