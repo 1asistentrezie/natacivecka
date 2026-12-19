@@ -234,6 +234,11 @@ li.row.sbsel>*{filter:none}
 .sbmini .sbpopl .sbpopi{flex:none;padding:3px 4px;min-height:22px}
 .sbmini .btn.sm.sbpopok{font-size:12px;padding:2px 12px;min-height:0;min-width:0;height:24px;line-height:1}
 
+/* horní dvě lišty zůstávají nahoře při posouvání, menší (80 %) a těsně u sebe */
+.sbtop{position:sticky;top:0;z-index:6;background:var(--bg,#E8E5DE);zoom:.8;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid rgba(0,0,0,.18)}
+.sbtop .bar{position:static!important;top:auto;margin-bottom:0!important}
+.sbtop .tools{padding:5px 0 5px!important;margin:0!important;border-top:1px solid rgba(0,0,0,.25)}
+
 </style>
 <title>Marika Storyboard</title>
 <meta name="theme-color" content="#161B1E">
@@ -1615,8 +1620,8 @@ function renderCore(){zoomApply();
   var list=d.rows.length?'<ol class="rows" id="rows">'+(ui.showDone?doneBar+d.rows.map(function(r){return hid[r.id]?rowHTML(r).replace('class="row ','class="row past '):rowHTML(r);}).join(""):doneBar+d.rows.filter(function(r){return !hid[r.id];}).map(rowHTML).join(""))+'</ol>':'<div class="empty">Program je prázdný. '+(canEdit?(d.date?'Přidejte obraz nebo poznámku tlačítky níže.':'Nejdřív vyplňte den (datum, směnu a lokaci) přes Upravit den, pak přidejte obrazy.'):'Zatím nic naplánováno.')+'</div>';
   var add='';
   document.getElementById("app").innerHTML=
-    '<header class="bar'+(ui.track?' tracking':'')+(canEdit?' ed':'')+'" id="bar">'+headerHTML(d)+'</header>'+
-    '<div class="tools">'+tools+'</div>'+wxHTML(d)+
+    '<div class="sbtop"><header class="bar'+(ui.track?' tracking':'')+(canEdit?' ed':'')+'" id="bar">'+headerHTML(d)+'</header>'+
+    '<div class="tools">'+tools+'</div></div>'+wxHTML(d)+
     '<div class="cols" aria-hidden="true"><span></span><span>Čas</span><span>Obraz</span><span>Doba · den · str.</span><span>Motiv · role</span><span></span><span></span><span>Stav</span></div>'+
     list+add+(WEB&&!canEdit?'<div class="loginbar"><button class="linkbtn" data-act="login">Přihlásit (editor)</button></div>':'')+(ui.sheet?sheetHTML():"")+'<div id="toastBox"></div>';
   if(typeof liveInd==="function")liveInd();
@@ -4287,7 +4292,7 @@ function sbSheetHTML(s){if(s.kind==="sbimged")return sbImgEdHTML(s);if(s.kind===
   if(s.kind==="sbbak"){var L=s.list||[];return '<div class="veil mveil" data-act="veil"><div class="sheet wide chrfull mfull sbfull" role="dialog" aria-modal="true"><div class="mtop"><h2>Zálohy storyboardů</h2><span class="memo2">ukládají se automaticky na server, jedna za každý den</span><button class="btn" data-act="sbbakfile">Obnovit ze souboru…</button><button class="btn mclose" data-act="sblistopen">Zpět</button></div><div class="sbwrap">'+
     (L.length?L.map(function(x){var dd=x.id.split("-sbbak-")[1]||"";return '<div class="sbli"><div class="sblh"><b>'+esc(dd.slice(6,8)+". "+dd.slice(4,6)+". "+dd.slice(0,4))+'</b><span>uloženo '+esc(new Date(+x.saved_at).toLocaleString("cs-CZ"))+'</span><button class="btn primary" data-act="sbbakgo" data-id="'+esc(x.id)+'">Obnovit</button></div></div>';}).join(""):'<p class="memo2" style="padding:24px">Zatím žádná záloha na serveru. Ukládá se automaticky od této verze.</p>')+'</div></div></div>';}
   if(s.kind==="sblist"){var D=sbData(),ks=Object.keys(D.scenes).filter(function(k){return D.scenes[k].shots&&D.scenes[k].shots.length;}).sort(function(a,b){return (parseInt(a,10)||0)-(parseInt(b,10)||0)||(a<b?-1:1);});
-    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 19. 12. 14:30</span><button class="btn" data-act="sbbak">Zálohy</button><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
+    var b='<div class="mtop"><h2>Storyboardy</h2><span class="memo2">'+ks.length+' obrazů · '+ks.reduce(function(a,k){return a+D.scenes[k].shots.length;},0)+' záběrů · verze 19. 12. 14:35</span><button class="btn" data-act="sbbak">Zálohy</button><button class="btn primary" data-act="sbpick">Nahrát PDF storyboardu</button><button class="btn mclose" data-act="close">Zavřít</button></div>'+
       '<div class="sbwrap">'+(ks.length?ks.map(function(k){var sc=D.scenes[k],pl=[];S.days.forEach(function(d){if(d.rows.some(function(r){return r.type==="shot"&&sbKeyFor(r.scene)===k;}))pl.push(d.label||fmtDate(d.date));});
         return '<div class="sbli"><div class="sblh"><b>Obraz '+esc(k)+'</b><span>'+sc.shots.length+' záběrů'+(pl.length?' · točí se: '+esc(pl.join(", ")):' · zatím není v plánu')+'</span><button class="btn" data-act="sbed" data-sc="'+esc(k)+'">Upravit záběry</button><button class="btn danger" data-act="sbscdel" data-sc="'+esc(k)+'">Smazat</button></div>'+
           '<div class="sbstrip">'+sc.shots.map(function(x){return '<figure data-act="sbed" data-sc="'+esc(k)+'">'+(x.img?'<img src="'+esc(x.img)+'" loading="lazy" alt="">':'<span class="noimg">bez obrázku</span>')+'<figcaption>'+esc(k+"/"+x.no)+' '+esc(x.type||"")+'</figcaption></figure>';}).join("")+'</div></div>';}).join(""):

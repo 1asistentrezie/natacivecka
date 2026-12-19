@@ -224,3 +224,8 @@ li.row.sbsel>*{filter:none}
 .sbmini .sbpknote{font-size:13px;padding:5px;margin-bottom:4px}
 .sbmini .sbpopl .sbpopi{flex:none;padding:3px 4px;min-height:22px}
 .sbmini .btn.sm.sbpopok{font-size:12px;padding:2px 12px;min-height:0;min-width:0;height:24px;line-height:1}
+
+/* horní dvě lišty zůstávají nahoře při posouvání, menší (80 %) a těsně u sebe */
+.sbtop{position:sticky;top:0;z-index:6;background:var(--bg,#E8E5DE);zoom:.8;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid rgba(0,0,0,.18)}
+.sbtop .bar{position:static!important;top:auto;margin-bottom:0!important}
+.sbtop .tools{padding:5px 0 5px!important;margin:0!important;border-top:1px solid rgba(0,0,0,.25)}
