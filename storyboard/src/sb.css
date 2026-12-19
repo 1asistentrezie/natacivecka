@@ -252,3 +252,7 @@ li.row.sbsel>*{filter:none}
   .row.shot.sbr .roles .role{font-size:11.5px;padding:0 5px}
   .row.shot.sbr .roles::before{font-size:8.5px}
 }
+
+#sbmcnt{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:10px;background:#2E6BD6;color:#fff;padding:6px 8px 6px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px}
+#sbmcnt span{opacity:.85;font-size:12px}#sbmcnt .btn{background:#fff;color:#1747A6;border-color:#fff;min-height:0;padding:2px 9px}
+.sbcm .sbcmh span{font-size:11px;color:#6B6A64;white-space:normal}
