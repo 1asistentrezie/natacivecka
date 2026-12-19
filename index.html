@@ -3295,7 +3295,7 @@ function pickFile(){
 /* ---------- actions ---------- */
 function rowById(id){var d=day();for(var i=0;i<d.rows.length;i++)if(d.rows[i].id===id)return {r:d.rows[i],i:i,d:d};return null;}
 function setCurrent(d,id){d.rows.forEach(function(r){if(r.type==="shot")r.current=(r.id===id);});}
-var UNDO=[],REDO=[],UMAX=5,lastSnap=null;
+var UNDO=[],REDO=[],UMAX=3,lastSnap=null;
 function snapS(){return JSON.stringify(S,function(k,v){return k==="savedAt"?undefined:v;});}
 function histTrack(){var cur=snapS();if(lastSnap!=null&&cur!==lastSnap){UNDO.push(lastSnap);if(UNDO.length>UMAX)UNDO.shift();REDO=[];}lastSnap=cur;}
 function histApply(from,to){if(!from.length)return false;var cur=snapS();to.push(cur);if(to.length>UMAX)to.shift();var o=JSON.parse(from.pop()),ask={};S.days.forEach(function(x){if(x.baseAsked)ask[x.id]=x.baseAsked;});(o.days||[]).forEach(function(x){if(ask[x.id]&&!x.baseAsked)x.baseAsked=ask[x.id];});S=o;migrate(S);S.savedAt=Date.now();lastSnap=snapS();
