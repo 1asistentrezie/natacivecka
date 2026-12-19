@@ -1006,7 +1006,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="17. 12. 20:00";
+var APP_BUILD="19. 12. 14:50";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
@@ -3237,7 +3237,10 @@ function fname(ext){
 function cleanName(n){return String(n||"").replace(/\.(json|html?)$/i,"").replace(/[\\/:*?"<>|\u0000-\u001f]+/g,"-").replace(/\s+/g," ").trim().slice(0,120);}
 function selName(){var i=document.getElementById("fFileName");if(i){try{i.focus();i.select();}catch(_){}}}
 function saveFile(name,text){
-  if(standalone&&window.showSaveFilePicker){
+  /* iPad/iPhone: sdílecí nabídka → „Uložit do Souborů“ (výběr složky) */
+  if(WEB&&!window.showSaveFilePicker&&navigator.maxTouchPoints>1&&navigator.canShare){try{var nmF=name.normalize("NFD").replace(/[\u0300-\u036f]/g,""),fF=new File([text],nmF,{type:/\.json$/.test(name)?"application/json":"text/html"});
+    if(navigator.canShare({files:[fF]})){navigator.share({files:[fF],title:nmF}).then(function(){toast("Uloženo");},function(e){if(e&&e.name==="AbortError")return;saveFileDl(name,text);});return;}}catch(_){}}
+  if((standalone||WEB)&&window.showSaveFilePicker){
     var isJ=/\.json$/.test(name);
     window.showSaveFilePicker({suggestedName:name,types:[{description:isJ?"Záloha plánu":"Offline kopie",accept:isJ?{"application/json":[".json"]}:{"text/html":[".html"]}}]})
       .then(function(h){return h.createWritable().then(function(w){return w.write(text).then(function(){return w.close();});}).then(function(){toast("Uloženo: "+h.name);});},
@@ -3251,6 +3254,7 @@ function saveFileDl(name,text){
   if(standalone||!dl){
     try{var u=URL.createObjectURL(new Blob([text],{type:name.slice(-4)==="json"?"application/json":"text/html"}));var a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},2000);toast("Soubor "+name+" uložen");}
     catch(_){toast("Soubor se nepodařilo uložit");}
+    if(WEB&&!window.showSaveFilePicker&&!(navigator.maxTouchPoints>1))setTimeout(function(){toast("Safari ukládá do Stažených. Pro výběr složky: Safari → Nastavení → Obecné → Umístění stahovaných souborů → „Zeptat se u každého stahování“.");},1600);
     return;
   }
   dl.save({filename:name,data:text}).then(function(){toast("Uloženo: "+name);},function(e){
@@ -3446,7 +3450,7 @@ function act(a,id,el){
     case "exporthtml": ui.sheetPrev=ui.sheet; ui.sheet={kind:"saveas",ext:"html",back:ui.sheet&&ui.sheet.kind}; render(); selName(); break;
     case "dosave":{
       var nm=cleanName(val("fFileName"))||fname(ui.sheet.ext).replace(/\.[a-z]+$/,""), ext=ui.sheet.ext, back=ui.sheet.back;
-      var data=ext==="json"?JSON.stringify({app:"natacivecka",v:1,saved:new Date().toISOString(),project:S.project||"",cast:castList(),motifs:motifList(),scripts:scripts(),slozky:docList("brk"),obrazy:obrazy(),plan:S.plan||null,days:S.days},null,2):buildDoc();
+      var data=ext==="json"?JSON.stringify({app:"natacivecka",v:1,saved:new Date().toISOString(),project:S.project||"",cast:castList(),motifs:motifList(),scripts:scripts(),slozky:docList("brk"),obrazy:obrazy(),plan:S.plan||null,days:S.days,sb:S.sb||undefined},null,2):buildDoc();
       ui.sheet=(back==="newplan"||back==="importok")?ui.sheetPrev||null:null; render();
       saveFile(nm+"."+ext,data); break;}
     case "import": pickFile(); break;
