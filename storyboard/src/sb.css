@@ -242,3 +242,13 @@ li.row.sbsel>*{filter:none}
 .sbcm hr{border:0;border-top:1px solid #eee;margin:3px 0}.sbcm .sbcml{max-height:55vh;overflow:auto}
 .sbun .sbunr{display:flex;align-items:center;gap:8px;padding:5px 10px;border-top:1px solid #eee;flex-wrap:wrap}.sbun .sbunr img{width:80px;aspect-ratio:16/9;object-fit:cover;border-radius:3px}
 .sbun .sbund{flex:1;min-width:160px;color:#555;font-size:13px}.sbun select{width:auto}
+/* počítač / MacBook: celá šířka okna od levého kraje, menší písmo v kolonkách */
+@media (min-width:1181px){
+  #app{max-width:none!important;margin:0!important;padding-left:max(4px,env(safe-area-inset-left,0px))!important;padding-right:max(8px,env(safe-area-inset-right,0px))!important}
+  .row.shot.sbr .sbx2{font-size:11.5px}
+  .row.shot.sbr .sbl .sbbub{font-size:11.5px;padding:0 5px;margin:1px 0;border-radius:4px}
+  .row.shot.sbr .sbl i{font-size:8.5px}
+  .row.shot.sbr .roles{font-size:11.5px}
+  .row.shot.sbr .roles .role{font-size:11.5px;padding:0 5px}
+  .row.shot.sbr .roles::before{font-size:8.5px}
+}
