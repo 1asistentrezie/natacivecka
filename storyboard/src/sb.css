@@ -256,3 +256,16 @@ li.row.sbsel>*{filter:none}
 #sbmcnt{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:10px;background:#2E6BD6;color:#fff;padding:6px 8px 6px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px}
 #sbmcnt span{opacity:.85;font-size:12px}#sbmcnt .btn{background:#fff;color:#1747A6;border-color:#fff;min-height:0;padding:2px 9px}
 .sbcm .sbcmh span{font-size:11px;color:#6B6A64;white-space:normal}
+/* tenké svislé linky mezi kolonkami záběru / obrazu */
+.row.shot>*:not(:last-child):not(.handle):not(.dej-in){border-right:1px solid rgba(0,0,0,.13)}
+.row.shot.sbr>.sbimg{border-right:1px solid rgba(0,0,0,.13)}
+.row.shot>.time,.row.shot>.no{align-self:stretch}
+.row.shot.sbr>.dej-out,.row.shot.sbr>.roles,.row.shot.sbr>.sbx2{align-self:stretch!important}
+.row.shot.sbr .sbx2{align-items:stretch}
+.row.shot.sbr .roles{border-right:1px solid rgba(0,0,0,.13)!important;padding-right:6px}
+.row.shot.sbr .dej-out{border-right:1px solid rgba(0,0,0,.13)!important;padding-right:6px}
+.row.shot.sbr .sbx2{border-right:1px solid rgba(0,0,0,.13)!important}
+.row.shot.sbr .mr{align-items:stretch!important}
+.row.shot.sbr .mr>.dej-out,.row.shot.sbr .mr>.roles,.row.shot.sbr .mr>.sbx2,.row.shot.sbr .mr>.sbimg{align-self:stretch!important}
+.row.shot.sbr .mr>.sbx2{border-right:0!important}
+.row.shot.sbr .mr>.sbx2>.sbl{align-self:stretch}
