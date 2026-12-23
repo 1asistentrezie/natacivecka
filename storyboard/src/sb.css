@@ -278,3 +278,5 @@ li.row.shot.sbsel{cursor:grab}
 
 .sbcm .sbcmq{margin:4px 6px;padding:5px 8px;font:inherit;font-size:13px;border:1.5px solid #2E6BD6;border-radius:6px;width:calc(100% - 12px);box-sizing:border-box}
 .sbcm .sbcmnew{color:#1747A6;font-weight:700}
+
+.sbprcats{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 8px;border:1px solid #ddd;border-radius:8px}.sbprcats b{font-size:13px}
