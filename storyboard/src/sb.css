@@ -280,3 +280,10 @@ li.row.shot.sbsel{cursor:grab}
 .sbcm .sbcmnew{color:#1747A6;font-weight:700}
 
 .sbprcats{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 8px;border:1px solid #ddd;border-radius:8px}.sbprcats b{font-size:13px}
+
+/* točeno současně */
+.sbsimbar{position:absolute;width:18px;z-index:4;background:#8E3FD0;border-radius:4px;display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 0 0 2px #fff}
+.sbsimbar span{writing-mode:vertical-rl;transform:rotate(180deg);color:#fff;font:800 10px/1 var(--f-display,system-ui);letter-spacing:.12em;white-space:nowrap;overflow:hidden;max-height:100%}
+li.row.sbsim>.time{padding-left:24px!important;font-size:.86em;letter-spacing:-.02em}
+.sbcm .sbcmsim{color:#6A23A8;font-weight:700}
+li.row.shot.sbr.sbsim .time>span:first-child{font-size:12px!important;letter-spacing:-.03em}
