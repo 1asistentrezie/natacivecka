@@ -294,3 +294,6 @@ li.row.sbsimtop{position:relative;z-index:3}
 li.row.sbsimhid>.time>*{visibility:hidden}
 li.row.shot .time.sbsimtime{position:absolute!important;z-index:5;margin:0;display:flex!important;flex-direction:column;justify-content:center;box-sizing:border-box;pointer-events:none;border-right:1px solid rgba(0,0,0,.13)}
 li.row.shot .time.sbsimtime>*{visibility:visible}
+
+/* silná linka na hranici skupiny točené současně */
+.sbsimedge{position:absolute;height:3px;background:#5B1F99;z-index:7;pointer-events:none;border-radius:2px}
