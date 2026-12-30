@@ -109,7 +109,7 @@ body.ed::before{background:#000}
 .status.late{background:var(--late);color:var(--on-strong)}
 .s-clock{flex:0 0 auto;align-items:flex-end;text-align:right}
 .s-menu{flex:0 0 auto;display:flex;align-items:center}
-#bar{zoom:var(--unzoom,1)}
+#bar,.tools{zoom:var(--unzoom,1)}
 /* hlavička vždy v jednom řádku (tablet a širší) */
 @media (min-width:760px){
   .bar{flex-wrap:nowrap;gap:10px 14px}
@@ -1006,7 +1006,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="19. 12. 19:45";
+var APP_BUILD="30. 12. 10:45";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
