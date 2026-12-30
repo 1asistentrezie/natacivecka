@@ -288,3 +288,9 @@ li.row.sbsim>.time{padding-left:24px!important;font-size:.86em;letter-spacing:-.
 .sbcm .sbcmsim{color:#6A23A8;font-weight:700}
 li.row.shot.sbr.sbsim .time>span:first-child{font-size:12px!important;letter-spacing:-.03em}
 .sbsimbar.alt{background:#C58AF2}
+
+/* společný čas skupiny točené současně */
+li.row.sbsimtop{position:relative;z-index:3}
+li.row.sbsimhid>.time>*{visibility:hidden}
+li.row.shot .time.sbsimtime{position:absolute!important;z-index:5;margin:0;display:flex!important;flex-direction:column;justify-content:center;box-sizing:border-box;pointer-events:none;border-right:1px solid rgba(0,0,0,.13)}
+li.row.shot .time.sbsimtime>*{visibility:visible}
