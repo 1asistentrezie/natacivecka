@@ -34,6 +34,7 @@ R("""'<span class="mr"><span class="motif"'+tapAttr+'>'+esc(r.motif||"")+(r.note
 R("""'<header class="bar'+(ui.track?' tracking':'')+(canEdit?' ed':'')+'" id="bar">'+headerHTML(d)+'</header>'+
     '<div class="tools">'+tools+'</div>'+""", """'<div class="sbtop"><header class="bar'+(ui.track?' tracking':'')+(canEdit?' ed':'')+'" id="bar">'+headerHTML(d)+'</header>'+
     '<div class="tools">'+tools+'</div></div>'+""")
+R("""nebo je přiřadíš k obrazu.</p>'+""", """nebo je přiřadíš k obrazu.</p>'+(canEdit?'<p><button class="btn" data-act="sbmnimp">Převzít moje poznámky z Mariky</button></p>':'')+""")
 R("""'<span class="roles"'+tapAttr+'>'+roles+'</span></span>'+""", """'<span class="roles"'+(r.sbNo&&canEdit?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'>'+roles+'</span>'+(r.sbNo?sbX2HTML(r):'')+'</span>'+""")
 # pole verze plánu + Kategorie
 R("""'<span class="planver" title="Verze natáčecího plánu">Plán: '+esc(d.planVer||S.plan.version)+'</span>':'')+""", """'<span class="planver" data-full="Verze plánu: '+esc(d.planVer||S.plan.version)+'" title="Verze natáčecího plánu (podrž pro celý text)">Plán: '+esc(d.planVer||S.plan.version)+'</span>':'')+(canEdit?'<button class="btn planbtn sbcatbtn" data-act="sbcat">Složky</button>':'')+""")

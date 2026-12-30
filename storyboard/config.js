@@ -4,6 +4,8 @@ window.ND_CONFIG = {
   slozkyData: "../slozky-marika.json",
   // samostatná data storyboardové kopie; plán se bere z řádku Mariky
   project: "marikasb",
+  // upozornění sdílí se skupinou Mariky (stejní lidé)
+  pushGroup: "marika",
   sourceMain: "main",
   url: "https://ykjmtuazrfbgsvxzwykh.supabase.co",
   anonKey: "sb_publishable_VwUxE-EIwIorscAG3NSpfg_OCufq1DQ",

@@ -1006,7 +1006,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="30. 12. 10:45";
+var APP_BUILD="30. 12. 13:55";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
@@ -1026,7 +1026,15 @@ function splitNames(sc){sc=String(sc||"").trim();var m=/^(.*?)\s*část\s*(\d+)$
 /* ---------- upozornění (Web Push → iPhone a Apple Watch) ---------- */
 function pushOk(){return !!(WEB&&SB&&CFG&&CFG.vapidPublic&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window);}
 function pushSendOn(){try{return LS.getItem("nd.pushsend")!=="0";}catch(_){return true;}}
-function pushSend(title,body,tag){if(!canEdit||!pushOk()||!pushSendOn())return;try{SB.functions.invoke("notify",{body:{title:title,body:body||"",tag:tag||"nd",url:location.origin+location.pathname}}).then(function(r){if(r&&r.error)console.warn("notify",r.error);},function(e){console.warn("notify",e);});}catch(e){console.warn(e);}}
+/* skupina upozornění: Marika + Storyboard = "marika", Felix = "felix" – upozornění chodí jen zařízením téže skupiny */
+function pushRegP(){return navigator.serviceWorker.ready;}
+function pushGroup(){return (CFG&&(CFG.pushGroup||CFG.project))||"marika";}
+function pushRpc(j){return SB.rpc("push_subscribe",{p_endpoint:j.endpoint,p_sub:j,p_device:(navigator.userAgent||"").slice(0,120),p_project:pushGroup()}).then(function(r){
+    if(r&&r.error&&/p_project|function|schema cache/i.test(r.error.message||""))return SB.rpc("push_subscribe",{p_endpoint:j.endpoint,p_sub:j,p_device:(navigator.userAgent||"").slice(0,120)});return r;});}
+/* při spuštění: už přihlášené zařízení se označí svou skupinou (bez ptaní) */
+function pushTag(){if(!pushOk()||Notification.permission!=="granted")return;pushRegP().then(function(reg){return reg.pushManager.getSubscription();}).then(function(sb){if(sb)return pushRpc(sb.toJSON());}).catch(function(e){console.warn("push tag",e);});}
+if(WEB)setTimeout(function(){try{pushTag();}catch(_){}},6000);
+function pushSend(title,body,tag){if(!canEdit||!pushOk()||!pushSendOn())return;try{SB.functions.invoke("notify",{body:{title:title,body:body||"",tag:tag||"nd",url:location.origin+location.pathname,project:pushGroup()}}).then(function(r){if(r&&r.error)console.warn("notify",r.error);},function(e){console.warn("notify",e);});}catch(e){console.warn(e);}}
 function nextShot(d,r){var i=d.rows.indexOf(r);for(var k=i+1;k<d.rows.length;k++){var z=d.rows[k];if(z.type==="shot"&&!fin(z)&&z.status!=="rolling")return z;}return null;}
 function pushStatus(d,r,v){if(!v)return;var O=function(z){return "O:"+(z.scene||"?");};
   if(isMartini(r)){if(v==="rolling")pushSend("🍸 MARTINI SHOT! – točí se",nowHM(),"nd-martini");else if(v==="done")pushSend("🍸 MARTINI SHOT! natočeno",nowHM(),"nd-martini");return;}
@@ -1038,15 +1046,15 @@ function pushStatus(d,r,v){if(!v)return;var O=function(z){return "O:"+(z.scene||
   else if(v==="moved")pushSend("↪ "+O(r)+" nenatočeno / přesunuto",nt,"nd-now");}
 function b64u(s){var p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
 var PUSH={on:null,busy:false,msg:""};
-function pushCheck(){if(!pushOk()){PUSH.on=false;return Promise.resolve(false);}return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription();}).then(function(sb){PUSH.on=!!sb&&Notification.permission==="granted";return PUSH.on;},function(){PUSH.on=false;return false;});}
+function pushCheck(){if(!pushOk()){PUSH.on=false;return Promise.resolve(false);}return pushRegP().then(function(reg){return reg.pushManager.getSubscription();}).then(function(sb){PUSH.on=!!sb&&Notification.permission==="granted";return PUSH.on;},function(){PUSH.on=false;return false;});}
 function pushEnable(){if(!pushOk()){PUSH.msg="Upozornění tu nejdou zapnout. Na iPhonu otevři aplikaci z ikony na ploše (Safari → Sdílet → Přidat na plochu).";render();return;}
   PUSH.busy=true;PUSH.msg="";render();
   Notification.requestPermission().then(function(perm){if(perm!=="granted")throw new Error("Upozornění nejsou povolená. Povol je v Nastavení → Oznámení → Natáčení MARIKA.");
-    return navigator.serviceWorker.ready;}).then(function(reg){return reg.pushManager.getSubscription().then(function(old){return old||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapidPublic)});});})
-  .then(function(sb){var j=sb.toJSON();return SB.rpc("push_subscribe",{p_endpoint:j.endpoint,p_sub:j,p_device:(navigator.userAgent||"").slice(0,120)}).then(function(r){if(r.error)throw new Error("Server: "+r.error.message);});})
+    return pushRegP();}).then(function(reg){return reg.pushManager.getSubscription().then(function(old){return old||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapidPublic)});});})
+  .then(function(sb){var j=sb.toJSON();return pushRpc(j).then(function(r){if(r&&r.error)throw new Error("Server: "+r.error.message);});})
   .then(function(){PUSH.on=true;PUSH.busy=false;PUSH.msg="Zapnuto. Upozornění přijdou na tento iPhone i na spárované Apple Watch.";render();},
     function(e){PUSH.busy=false;PUSH.msg=String(e&&e.message||e);render();});}
-function pushDisable(){PUSH.busy=true;render();navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription();}).then(function(sb){if(!sb)return;var ep=sb.endpoint;return sb.unsubscribe().then(function(){return SB.rpc("push_unsubscribe",{p_endpoint:ep});});})
+function pushDisable(){PUSH.busy=true;render();pushRegP().then(function(reg){return reg.pushManager.getSubscription();}).then(function(sb){if(!sb)return;var ep=sb.endpoint;return sb.unsubscribe().then(function(){return SB.rpc("push_unsubscribe",{p_endpoint:ep});});})
   .then(function(){PUSH.on=false;PUSH.busy=false;PUSH.msg="Vypnuto.";render();},function(e){PUSH.busy=false;PUSH.msg=String(e&&e.message||e);render();});}
 function pushBlock(){if(!WEB)return "";if(PUSH.on===null){pushCheck().then(function(){if(ui.sheet&&(ui.sheet.kind==="menu"||ui.sheet.kind==="themes"))render();});}
   return '<div class="f"><span class="lab">🔔 Upozornění (iPhone a Apple Watch)</span>'+

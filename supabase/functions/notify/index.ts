@@ -24,13 +24,16 @@ Deno.serve(async (req) => {
     const { data: ed } = await admin.from("editors").select("email").eq("email", email).maybeSingle();
     if (!ed) return json({ error: "not an editor" }, 403);
 
-    const { title, body, tag, url } = await req.json();
+    const { title, body, tag, url, project } = await req.json();
     webpush.setVapidDetails(
       Deno.env.get("VAPID_SUBJECT") || "mailto:info@example.com",
       Deno.env.get("VAPID_PUBLIC_KEY")!,
       Deno.env.get("VAPID_PRIVATE_KEY")!,
     );
-    const { data: subs } = await admin.from("push_subs").select("endpoint, sub");
+    // jen zařízení stejné skupiny (marika / felix); zařízení bez skupiny se označí sama při dalším otevření aplikace
+    let q = admin.from("push_subs").select("endpoint, sub");
+    if (project) q = q.eq("project", String(project));
+    const { data: subs } = await q;
     const payload = JSON.stringify({ title, body, tag, url });
     let sent = 0;
     const gone: string[] = [];
