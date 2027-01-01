@@ -340,3 +340,4 @@ li.row.shot .time.sbsimtime>*{visibility:visible}
   .tools:has([data-act=planmenu])>.planver{display:none!important}
 }
 @media (max-width:374px){.tools:has([data-act=planmenu]){gap:3px!important}.tools:has([data-act=planmenu])>.rfed:not([data-act=reload]),.tools:has([data-act=planmenu]) .timebtn,.tools:has([data-act=planmenu]) .addbtn{width:30px!important;min-width:30px!important}.tools:has([data-act=planmenu]) .planbtn:not(.timebtn):not(.addbtn){padding-inline:6px!important}}
+@media (max-width:759px){li.row.sbsim>.time{padding-left:8px!important}li.row.shot.sbr.sbsim .time>span:first-child{font-size:16px!important;letter-spacing:-.01em}.row.shot.sbr.sbsim{grid-template-columns:22px 62px minmax(0,1fr) 48px!important}}
