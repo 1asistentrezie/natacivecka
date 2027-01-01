@@ -59,7 +59,12 @@ R("cacheLoad(); render(); webSubscribe();\n}", "cacheLoad(); render(); webSubscr
 R("""''))+'</div>'+\n    '<div class="slot s-clock">""", """''))+sbPrintBtn()+sbModeBtn()+'</div>'+\n    '<div class="slot s-clock">""")
 R("function render(){zoomApply();", "function render(){var __c=null;if(ui.sbClassic&&!CHR_D){__c=sbCollapse(day());if(__c)CHR_D=__c;}try{return renderCore();}catch(err){console.error(err);try{toast('Chyba zobrazení: '+(err&&err.message||err));}catch(_){}}finally{if(__c)CHR_D=null;try{sbSelPaint();}catch(_){}try{sbSimPaint();}catch(_){}}}\nfunction renderCore(){zoomApply();")
 R("function rowHTML(r){", "function rowHTML(r){if(r.sbVirt&&canEdit){canEdit=false;try{return rowHTML(r);}finally{canEdit=true;}}")
-R('"sbview","sbvgo"].indexOf(a)<0)return;', '"sbview","sbvgo","sbspx","sbspgo","sbmode","sbpk","sbcgo","sbpkdone","sbprint","sbselopen","sbselx","sbcmx","sbcmdays","sbcmback2","sbprmode","sbprunit","sbprsave","sbprsavex","sbprlay","sbprsel","sbprall","sbprgo"].indexOf(a)<0)return;')
+R('"sbview","sbvgo"].indexOf(a)<0)return;', '"dayprev","daynext","sbview","sbvgo","sbspx","sbspgo","sbmode","sbpk","sbcgo","sbpkdone","sbprint","sbselopen","sbselx","sbcmx","sbcmdays","sbcmback2","sbprmode","sbprunit","sbprsave","sbprsavex","sbprlay","sbprsel","sbprall","sbprgo"].indexOf(a)<0)return;')
+# sledující mohou listovat nadcházejícími dny
+R("if(!canEdit&&!standalone){var vd=viewerDay(); if(vd)ui.dayId=vd.id;}","if(!canEdit&&!standalone&&!sbVPick()){var vd=viewerDay(); if(vd)ui.dayId=vd.id;}")
+R("var DS=daysSorted();var opts=","var DS=sbVDays(daysSorted());var opts=")
+R("var tools=(canEdit||standalone?'<span class=\"daynav\">","var tools=(canEdit||standalone||DS.length>1?'<span class=\"daynav\">")
+R("var DS2=daysSorted(),cI=DS2.indexOf(d)","var DS2=sbVDays(daysSorted()),cI=DS2.map(function(x){return x.id;}).indexOf(d.id)")
 # styly
 i = s.index("</style>")
 s = s[:i] + css + "\n" + s[i:]
