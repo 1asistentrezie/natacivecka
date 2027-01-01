@@ -341,3 +341,14 @@ li.row.shot .time.sbsimtime>*{visibility:visible}
 }
 @media (max-width:374px){.tools:has([data-act=planmenu]){gap:3px!important}.tools:has([data-act=planmenu])>.rfed:not([data-act=reload]),.tools:has([data-act=planmenu]) .timebtn,.tools:has([data-act=planmenu]) .addbtn{width:30px!important;min-width:30px!important}.tools:has([data-act=planmenu]) .planbtn:not(.timebtn):not(.addbtn){padding-inline:6px!important}}
 @media (max-width:759px){li.row.sbsim>.time{padding-left:8px!important}li.row.shot.sbr.sbsim .time>span:first-child{font-size:16px!important;letter-spacing:-.01em}.row.shot.sbr.sbsim{grid-template-columns:22px 62px minmax(0,1fr) 48px!important}}
+/* iPhone, jen pro čtení: lišta na jediný řádek – den, verze plánu, počasí */
+@media (max-width:759px){
+  .tools:has(.ro){gap:6px!important;flex-wrap:nowrap}
+  .tools:has(.ro)>.ro{display:none!important}
+  .tools:has(.ro)>.daynav{flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0}
+  .tools:has(.ro)>.daynav>select{min-width:0!important}
+  .tools:has(.ro)>.planver{flex:none;max-width:62px;margin:0;color:inherit!important;opacity:1;text-align:center}
+  .tools:has(.ro)>.wxbtn{flex:none;margin:0;width:38px!important;min-width:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+  .tools:has(.ro)>.save:empty,.tools:has(.ro)>.live:empty{display:none!important}
+  .tools:has(.ro):has(>.save:not(:empty)){flex-wrap:wrap}
+}
