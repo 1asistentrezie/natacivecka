@@ -1006,7 +1006,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="1. 1. 17:30";
+var APP_BUILD="1. 1. 18:15";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
@@ -1499,6 +1499,7 @@ function sheetHTML(){
       '<button class="mitem" data-act="exportjson"'+(canDl?'':' disabled')+'><b>Uložit zálohu do souboru</b><span>Celý plán (všechny dny) jako soubor .json do Souborů / Stažených</span></button>'+
       (canEdit?'<button class="mitem" data-act="resetst"><b>Resetovat stavy dne</b><span>Vymaže stavy a jejich časy u všech obrazů a poznámek tohoto dne. Program zůstane.</span></button>':'')+
       (canEdit?'<button class="mitem" data-act="plan"><b>Natáčecí plán</b><span>'+(S.plan&&S.plan.version?'Načtena verze: <b>'+esc(S.plan.version)+'</b>. ':'')+'Nahrát natáčecí plán (PDF) a podle něj předběžně připravit natáčecí dny</span></button>':'')+
+      (canEdit&&WEB&&!NS_PRE?'<button class="mitem" data-act="redirsb"><b>Sledující přepnout na Marika SB: '+(S.redir==="sb"?'ZAPNUTO':'vypnuto')+'</b><span>'+(S.redir==="sb"?'Kdo jen sleduje, vidí automaticky SB. Stavy a časy zadávej v SB. Klepnutím vypneš.':'Kdo jen sleduje, uvidí automaticky aplikaci SB (záběry, storyboardy). Ty zůstáváš v Marice.')+'</span></button>':'')+
       (canEdit?'<button class="mitem" data-act="script"><b>Scénáře (PDF)</b><span>Nahrát scénáře dílů a automaticky je rozdělit na obrazy</span></button>':'')+
       (canEdit?'<button class="mitem" data-act="slozky"><b>Nahrát složky (PDF)</b><span>Detailní rozpis obrazů – děj, role, rekvizity… Přiřadí se k obrazům podle čísla</span></button>':'')+
       (canEdit?'<button class="mitem" data-act="motifs"><b>Motivy</b><span>Seznam motivů, které pak vyberete při úpravě obrazu</span></button>':'')+
@@ -3513,6 +3514,8 @@ function act(a,id,el){
       var li=document.querySelector('.row[data-id="'+id+'"]'); if(li){li.classList.add("flash");setTimeout(function(){li.classList.remove("flash");},700);
         var bb=li.querySelector('[data-act="'+a+'"]'); if(bb&&!bb.disabled)bb.focus({preventScroll:true});}
       break;}
+    case "redirsb":{var ron=S.redir!=="sb";if(!window.confirm(ron?"Přepnout všechny sledující na Marika SB?\n\nOd té chvíle zadávej stavy a časy v aplikaci SB – změny v Marice štáb neuvidí, dokud je SB nepřevezme.":"Vypnout přepínání? Sledující uvidí po novém otevření zase Mariku."))break;
+      S.redir=ron?"sb":"";changed();toast(ron?"Sledující se přepnou na Marika SB":"Přepínání na SB je vypnuté");break;}
     case "script": scripts(); ui.sheet={kind:"docs",dk:"script"}; render(); break;
     case "slozky": docList("brk"); ui.sheet={kind:"docs",dk:"brk"}; render(); break;
     case "uploaddoc": uploadDoc(ui.sheet.dk); break;
@@ -3790,7 +3793,14 @@ function pushLive(){
   var w=(liveWriting||Promise.resolve()).then(function(){return liveDoc.set(body);}).then(function(){lastLive=Date.now();liveInd();},function(){});
   liveWriting=w; return w;
 }
+/* vypínač v Menu (jen Marika): sledující se automaticky přesměrují do aplikace SB; editor zůstává */
+var redirGo=false;
+function redirCheck(snap){if(NS_PRE||!WEB||canEdit||standalone||redirGo||liveRow!==PID_PUB||!snap||!snap.exists)return false;
+  if(/[?&](login|zde)\b/.test(location.search)||/type=recovery/.test(location.hash||"")||(ui.sheet&&/^(login|newpass)$/.test(ui.sheet.kind)))return false;
+  var o=null;try{o=JSON.parse(snap.data().json);}catch(_){}if(!o||o.redir!=="sb")return false;
+  redirGo=true;location.replace("storyboard/");return true;}
 function applyLive(snap){
+  if(redirCheck(snap))return;
   if(!snap||!snap.exists){ if(canEdit&&S.savedAt){if(WEB)queueSave();else pushLive();} liveState="live"; liveInd(); return; }
   var d=snap.data()||{}, theirs=+d.savedAt||0, mine=+S.savedAt||0;
   liveState="live"; lastLive=Date.now();
@@ -3840,7 +3850,7 @@ function publicState(){
   if(!ds.length){var all=S.days.filter(function(d){return d.date;}).sort(function(a,b){return a.date<b.date?-1:1;});ds=all.slice(-1);}
   if(!ds.length)ds=S.days.slice(0,1);
   ds=ds.map(function(d){var c=JSON.parse(JSON.stringify(d));c.rows.forEach(function(r){if(r.type!=="shot")return;var de=rowDesc(r),lo=rowLoc(r);if(de)r.desc=de;if(lo)r.loc=lo;});return c;});
-  return {project:S.project||"",plan:S.plan||null,cast:castList(),scripts:scripts(),slozky:docList("brk"),scriptMarks:S.scriptMarks||{},dispActors:S.dispActors||{},dispCats:S.dispCats||null,brk:S.brk||{},brkCats:S.brkCats||[],days:ds,savedAt:S.savedAt};
+  return {redir:NS_PRE?"":(S.redir||""),project:S.project||"",plan:S.plan||null,cast:castList(),scripts:scripts(),slozky:docList("brk"),scriptMarks:S.scriptMarks||{},dispActors:S.dispActors||{},dispCats:S.dispCats||null,brk:S.brk||{},brkCats:S.brkCats||[],days:ds,savedAt:S.savedAt};
 }
 function cacheKey(){return "nd.cache."+liveRow;}
 function cacheSave(){try{LS.setItem(cacheKey(),JSON.stringify(S));}catch(_){}}
