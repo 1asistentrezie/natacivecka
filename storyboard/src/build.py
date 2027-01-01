@@ -41,7 +41,7 @@ R("""'<span class="planver" title="Verze natáčecího plánu">Plán: '+esc(d.pl
 R("""'<li class="row shot'""", """'<li class="row shot'+(r.sbNo&&!r.sbVirt?' sbr'+sbTodCls(r):'')""")
 R('dejHTML(r,"dej-out")', '(r.sbNo?sbDejHTML(r):dejHTML(r,"dej-out"))')
 R("return roleChip(x,rd,r);", "return r.sbNo?sbTint(roleChip(x,rd,r),sbColor(\"cast\",x)):roleChip(x,rd,r);")
-R("""'"'+tapAttr+'><small>""", """'"'+(r.sbNo?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'><small>""")
+R("""'"'+tapAttr+'><small>""", """'"'+(r.sbNo?' data-act="sbpk" data-id="'+r.id+'"':tapAttr)+'>'+sbScrBtn(r)+'<small>""")
 R("""'<span class="dur">'+fmtDur(spanMin(r.from,r.to))+'</span>':'')+wxRowHTML(r)""", """'<span class="dur">'+fmtDur(spanMin(r.from,r.to))+'</span>':'')+(r.sbNo?sbTodChip(r):'')+wxRowHTML(r)""")
 # menu Plán: plán se bere z Mariky
 R("""<button data-act="editday" role="menuitem">Upravit den</button><button data-act="newday" role="menuitem">+ Nový den</button><button data-act="planupdopen" role="menuitem">Aktualizovat podle nové verze<small>vložit aktuální plán (PDF)</small></button>""",
