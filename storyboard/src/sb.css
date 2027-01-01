@@ -311,4 +311,3 @@ li.row.shot .time.sbsimtime>*{visibility:visible}
 /* ikona scénáře nad číslem obrazu */
 .row.shot .no{position:relative}
 .no .bkbtn.sbscr{width:44px;height:34px;margin:0 auto 4px;flex:none;color:#7A4A1C;background:#FFF9EC;border-color:#B98F1E;opacity:1}.no .bkbtn.sbscr svg{width:22px;height:22px}.no .bkbtn.sbscr.none{opacity:.5}
-.row.shot .bk [data-act=book]{display:none}
