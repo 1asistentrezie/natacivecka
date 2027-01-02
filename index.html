@@ -1006,7 +1006,7 @@ var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 
 function curTheme(){var t="b";try{t=LS.getItem("nd.theme")||"b";}catch(_){}return t;}
 function applyTheme(t){try{if(t&&t!=="b")document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");}catch(_){}}
 applyTheme(curTheme());
-var APP_BUILD="1. 1. 18:30";
+var APP_BUILD="2. 1. 14:20";
 var ALERT_KIND="POZOR ZMĚNA PROGRAMU:";
 var MARTINI_KIND="MARTINI SHOT!", KONEC_KIND="KONEC NATÁČENÍ, DĚKUJI VŠEM!";
 var KINDS = ["Cestovní čas","Příprava","Stěhování","Oběd","Likvidace","Skončil herec",MARTINI_KIND,KONEC_KIND,ALERT_KIND,"Závazek","Jiné"];
@@ -2185,13 +2185,15 @@ function openMyNote(r){
       '<span class="mnsize" id="mnSize" hidden><span class="annsep"></span><b>Velikost</b><button class="annt" data-mn="szdn" aria-label="Zmenšit">−</button><input type="range" id="mnSzR" min="5" max="100" step="1"><button class="annt" data-mn="szup" aria-label="Zvětšit">+</button></span>'+
       '<span class="annsep"></span><button class="annt" data-mn="undo">↶ Zpět</button><button class="annt" data-mn="del" id="mnDel" disabled>Smazat vybrané</button><button class="annt" data-mn="clear">Smazat vše</button>'+
       '<span class="annsep"></span><label class="annt mnfinger"><input type="checkbox" id="mnFinger"> Kreslit prstem</label>'+
+      '<span class="annsep"></span><span class="mnzoom"><button class="annt" data-mn="zout" aria-label="Zmenšit stránku">🔍−</button><button class="annt mnzv" data-mn="z1" id="mnZv" title="Zpět na 100 %">100 %</button><button class="annt" data-mn="zin" aria-label="Zvětšit stránku">🔍+</button></span>'+
     '</div>'+
     '<div class="mnemo" id="mnEmo" hidden>'+MN_SVG_GROUPS.map(function(g){return '<div class="mnemog"><span>'+g[0]+'</span><div>'+g[1].split(" ").map(function(k){return '<button class="svgst" data-mn="svgpick" data-k="'+k+'"><img src="'+mnSvgUrl(k,"#1d1d1f")+'" alt=""></button>';}).join("")+'</div></div>';}).join("")+MN_EMO.map(function(g){return '<div class="mnemog"><span>'+g[0]+'</span><div>'+g[1].split(" ").map(function(e){return '<button data-mn="emopick" data-e="'+e+'">'+e+'</button>';}).join("")+'</div></div>';}).join("")+'</div>'+
     '<div class="mnscroll" id="mnScroll"><div class="mnpaper" id="mnPaper"><canvas id="mnCv"></canvas></div>'+
     '<div class="mnmore"><button class="btn" data-mn="page">+ Další stránka</button></div><div class="mnphotos" id="mnPhotos"></div></div>';
   document.body.appendChild(pn);
-  MN={id:mnId(r),rid:r.id,scene:r.scene||"",note:null,tool:"pen",color:MN_COLORS[0],size:1,finger:false,undo:[],cur:null,dirty:false,t:null,sel:-1,emo:null};
+  MN={z:(function(){var z=1;try{z=+LS.getItem("nd.mnzoom")||1;}catch(_){}return Math.min(4,Math.max(1,z));})(),id:mnId(r),rid:r.id,scene:r.scene||"",note:null,tool:"pen",color:MN_COLORS[0],size:1,finger:false,undo:[],cur:null,dirty:false,t:null,sel:-1,emo:null};
   document.getElementById("mnClose").onclick=closeMyNote;
+  (function(){var sc=document.getElementById("mnScroll");if(sc)sc.addEventListener("wheel",function(e){if(!e.ctrlKey||!MN)return;e.preventDefault();mnZoom(MN.z*(e.deltaY<0?1.06:0.94));},{passive:false});})();
   var mk=mnId(r);mnGet(mk).then(function(n){if(!MN||MN.id!==mk)return;MN.note=n||{strokes:[],photos:[],items:[],pages:1,v:2};MN.note.items=MN.note.items||[];MN.note.photos=MN.note.photos||[];mnLayout();mnPhotos();});
   var cv=document.getElementById("mnCv");
   var mvHold=false;
@@ -2218,6 +2220,7 @@ function openMyNote(r){
     if(a==="del"){if(MN.lsel){mnPush();var LS=MN.lsel;MN.note.strokes=MN.note.strokes.filter(function(_,i){return LS.s.indexOf(i)<0;});MN.note.items=MN.note.items.filter(function(_,i){return LS.i.indexOf(i)<0;});MN.lsel=null;mnSelUI();mnDraw();mnDirty();return;}if(MN.sel<0)return;mnPush();MN.note.items.splice(MN.sel,1);MN.sel=-1;mnSelUI();mnDraw();mnDirty();return;}
     if(a==="clear"){if(!MN.note.strokes.length&&!MN.note.items.length)return;if(b.classList.contains("armed")){mnPush();MN.note.strokes=[];MN.note.items=[];MN.sel=-1;mnSelUI();mnDraw();mnDirty();b.classList.remove("armed");b.textContent="Smazat vše";}else{b.classList.add("armed");b.textContent="Opravdu smazat vše?";setTimeout(function(){b.classList.remove("armed");b.textContent="Smazat vše";},2500);}return;}
     if(a==="page"){MN.note.pages=(MN.note.pages||1)+1;mnLayout();mnDirty();return;}
+    if(a==="zin"||a==="zout"||a==="z1"){mnZoom(a==="z1"?1:MN.z*(a==="zin"?1.25:0.8));return;}
     if(a==="phdel"){var pid=b.getAttribute("data-id");MN.note.photos=MN.note.photos.filter(function(p){return p.id!==pid;});mnPhotos();mnDirty();return;}
     if(a==="phview"){var ph=MN.note.photos.filter(function(p){return p.id===b.getAttribute("data-id");})[0];if(ph)mnView(ph.d);return;}
   });
@@ -2257,7 +2260,14 @@ function mnAddImg(res,k){mnPush();var w=Math.min(620,MN_W-80),h=w*res.h/res.w;va
   var need=Math.ceil((it.y+h+20)/MN_PH);if(need>(MN.note.pages||1)){MN.note.pages=need;}
   MN.note.items.push(it);MN.sel=MN.note.items.length-1;mnTool("move");MN.sel=MN.note.items.length-1;mnSelUI();mnLayout();mnDirty();toast("Fotka je na papíře – posuň ji, pak vyber pero a kresli do ní");}
 function mnImg(f){return new Promise(function(ok){var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var m=1600,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok({d:c.toDataURL("image/jpeg",.82),w:c.width,h:c.height});};im.onerror=function(){toast("Fotku se nepodařilo načíst");ok(null);};im.src=rd.result;};rd.onerror=function(){ok(null);};rd.readAsDataURL(f);});}
+/* lupa v Mých poznámkách: stránka se vykreslí větší (ostře), obsah se jen zvětší – souřadnice kresby se nemění */
+function mnZoom(z){if(!MN)return;var sc=document.getElementById("mnScroll");z=Math.round(Math.min(4,Math.max(1,z))*100)/100;if(Math.abs(z-1)<0.05)z=1;
+  var cx=sc?(sc.scrollLeft+sc.clientWidth/2)/Math.max(1,sc.scrollWidth):0.5,cy=sc?(sc.scrollTop+sc.clientHeight/2)/Math.max(1,sc.scrollHeight):0;
+  MN.z=z;try{LS.setItem("nd.mnzoom",String(z));}catch(_){}mnLayout();
+  if(sc){sc.scrollLeft=Math.max(0,cx*sc.scrollWidth-sc.clientWidth/2);sc.scrollTop=Math.max(0,cy*sc.scrollHeight-sc.clientHeight/2);}}
 function mnLayout(){if(!MN||!MN.note)return;var pp=document.getElementById("mnPaper"),cv=document.getElementById("mnCv");if(!pp||!cv)return;
+  var scr=document.getElementById("mnScroll"),bw=Math.min(1100,Math.max(200,(scr?scr.clientWidth:900)-28)),zz=MN.z||1;pp.style.maxWidth=zz>1?"none":"";pp.style.width=zz>1?Math.round(bw*zz)+"px":"";
+  var zv=document.getElementById("mnZv");if(zv)zv.textContent=Math.round(zz*100)+" %";
   var w=pp.clientWidth,h=Math.round(w*MN_PH/MN_W)*(MN.note.pages||1),dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(9e6/Math.max(1,w*h)));
   cv.style.width=w+"px";cv.style.height=h+"px";cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);MN.k=w/MN_W;MN.dpr=dpr;
   var g=Math.max(14,Math.round(24*MN.k*1.4));pp.style.backgroundSize=g+"px "+g+"px";mnTouch();mnDraw();}
