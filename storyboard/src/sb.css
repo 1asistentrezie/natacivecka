@@ -349,6 +349,7 @@ li.row.shot .time.sbsimtime>*{visibility:visible}
   .tools:has(.ro)>.daynav{flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0}
   .tools:has(.ro)>.daynav>select{min-width:0!important}
   .tools:has(.ro)>.planver{flex:none;max-width:62px;margin:0;color:inherit!important;opacity:1;text-align:center}
+  .tools:has(.ro)>.dpobtn{flex:none;margin:0}
   .tools:has(.ro)>.wxbtn{flex:none;margin:0;width:38px!important;min-width:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
   .tools:has(.ro)>.save:empty,.tools:has(.ro)>.live:empty{display:none!important}
   .tools:has(.ro):has(>.save:not(:empty)){flex-wrap:wrap}
