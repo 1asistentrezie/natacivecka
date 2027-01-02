@@ -333,7 +333,8 @@ li.row.shot .time.sbsimtime>*{visibility:visible}
 @media (max-width:759px){
   .tools:has([data-act=planmenu]){gap:4px!important}
   .tools:has([data-act=planmenu])>*{order:5}
-  .tools:has([data-act=planmenu])>.daynav{order:1;flex:1 1 calc(100% - 92px)!important;width:auto!important;max-width:calc(100% - 84px);min-width:0}
+  .tools:has([data-act=planmenu])>.daynav{order:1;flex:1 1 calc(100% - 176px)!important;width:auto!important;max-width:calc(100% - 150px);min-width:0}
+  .tools:has([data-act=planmenu])>.dpobtn{order:2;flex:none;margin:0}
   .tools:has([data-act=planmenu])>[data-act=reload]{order:2;flex:none;margin:0}
   .tools:has([data-act=planmenu])>.wxbtn{order:3;flex:none;margin:0}
   .tools:has([data-act=planmenu])>[data-act=reload],.tools:has([data-act=planmenu])>.wxbtn{width:36px!important;min-width:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}

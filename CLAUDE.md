@@ -34,6 +34,7 @@ Hosting: GitHub Pages z větve `main` (push = nasazení, ~1 min). Kontrola: `gh 
   - Marika: řádky `main` (editor) a `public` (čtenáři).
   - SB: `marikasb-main`, `marikasb-public`; denní zálohy storyboardů `marikasb-sbbak-RRRRMMDD`.
   - Moje poznámky: `<projekt>-mynote:<klíč>`.
+- Dispozice v PDF (horní lišta → Dispozice, funkce `dp*`): řádky `dispo:RRRR-MM-DD` (`{name,size,b64}` nebo `{deleted:true}`), **společné pro Mariku i SB**, čtou je jen editoři (telefony – nedávat do veřejného bucketu `docs`). Offline kopie v IndexedDB `nd-dispo`.
 - Obrázky storyboardu: storage bucket `docs`, cesta `sb/<NS>/<náhodné>.jpg` (veřejné URL).
 - Stav aplikace `S` (dny `S.days[].rows[]`, řádek `type:"shot"|"note"`, časy `from`/`to` "HH:MM").
 - SB data v `S.sb`: `scenes[KLÍČ]={shots:[{id,no,type,desc,img,imgOrig,edit,cast,stunts,cars,tech,other,cx,note,min,motif,loc,tod}],def,assign,src,at,nosb}`, `cats`, `custom`, `colors`, `moves{klíč:{day}}` (`"__none"` = nezařazené), `sim[{id,keys,len}]` (točeno současně).
